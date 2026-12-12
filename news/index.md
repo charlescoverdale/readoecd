@@ -2,6 +2,8 @@
 
 ## readoecd 0.3.5
 
+CRAN release: 2026-11-01
+
 ### Cached data now expire after 7 days
 
 Every `get_oecd_*()` function returned its cached copy indefinitely, so

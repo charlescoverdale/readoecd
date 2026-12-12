@@ -31,8 +31,8 @@ Other utilities:
 # \donttest{
 op <- options(readoecd.cache_dir = tempdir())
 clear_oecd_cache()
-#> Warning: cannot remove file '/tmp/RtmpyxknST/bslib-7db53ff92ec092c0dbca0588320fd109', reason 'Directory not empty'
-#> Warning: cannot remove file '/tmp/RtmpyxknST/downlit', reason 'Directory not empty'
+#> Warning: cannot remove file '/tmp/RtmpxFLjYr/bslib-212b6d9daf40e18d5f9f1b3279be9899', reason 'Directory not empty'
+#> Warning: cannot remove file '/tmp/RtmpxFLjYr/downlit', reason 'Directory not empty'
 #> Cleared 2 cached files.
 options(op)
 # }
