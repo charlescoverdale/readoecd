@@ -83,7 +83,14 @@ get_oecd_cpi(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) yearCalendar year (integer) series`"CPI_INFLATION"` (character) valueAnnual CPI inflation rate (numeric) unit`"% change, year-on-year"` (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `year`: Calendar year (integer)
+- `series`: `"CPI_INFLATION"` (character)
+- `value`: Annual CPI inflation rate (numeric)
+- `unit`: `"% change, year-on-year"` (character)
 
 **Example**
 
@@ -116,7 +123,14 @@ get_oecd_current_account(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) yearCalendar year (integer) series`"CURRENT_ACCOUNT"` or `"CURRENT_ACCOUNT_GOODS_SERVICES"` (character) valueCurrent account balance in millions USD (numeric) unit`"Millions USD (exchange rate)"` (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `year`: Calendar year (integer)
+- `series`: `"CURRENT_ACCOUNT"` or `"CURRENT_ACCOUNT_GOODS_SERVICES"` (character)
+- `value`: Current account balance in millions USD (numeric)
+- `unit`: `"Millions USD (exchange rate)"` (character)
 
 **Example**
 
@@ -149,7 +163,14 @@ get_oecd_deficit(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) yearCalendar year (integer) series`"GOVT_NET_LENDING"` (character) valueNet lending/borrowing as a share of GDP (numeric). Positive = surplus; negative = deficit. unit`"% of GDP"` (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `year`: Calendar year (integer)
+- `series`: `"GOVT_NET_LENDING"` (character)
+- `value`: Net lending/borrowing as a share of GDP (numeric). Positive = surplus; negative = deficit.
+- `unit`: `"% of GDP"` (character)
 
 **Example**
 
@@ -182,7 +203,14 @@ get_oecd_education(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) yearCalendar year (integer) series`"EDU_EXPENDITURE"` (character) valueTotal education expenditure as a share of GDP (numeric) unit`"% of GDP"` (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `year`: Calendar year (integer)
+- `series`: `"EDU_EXPENDITURE"` (character)
+- `value`: Total education expenditure as a share of GDP (numeric)
+- `unit`: `"% of GDP"` (character)
 
 **Example**
 
@@ -215,7 +243,14 @@ get_oecd_gdp(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) yearCalendar year (integer) series`"GDP"` (character) valueGDP value at current prices (numeric) unitUnit of measurement (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `year`: Calendar year (integer)
+- `series`: `"GDP"` (character)
+- `value`: GDP value at current prices (numeric)
+- `unit`: Unit of measurement (character)
 
 **Example**
 
@@ -253,7 +288,14 @@ get_oecd_health(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) yearCalendar year (integer) series`"HEALTH_EXPENDITURE"` (character) valueTotal health expenditure as a share of GDP (numeric) unit`"% of GDP"` (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `year`: Calendar year (integer)
+- `series`: `"HEALTH_EXPENDITURE"` (character)
+- `value`: Total health expenditure as a share of GDP (numeric)
+- `unit`: `"% of GDP"` (character)
 
 **Example**
 
@@ -286,7 +328,14 @@ get_oecd_inequality(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) yearCalendar year (integer) series`"GINI"` (character) valueGini coefficient of disposable income (numeric) unit`"Gini coefficient (0-1)"` (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `year`: Calendar year (integer)
+- `series`: `"GINI"` (character)
+- `value`: Gini coefficient of disposable income (numeric)
+- `unit`: `"Gini coefficient (0-1)"` (character)
 
 **Example**
 
@@ -319,7 +368,14 @@ get_oecd_productivity(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) yearCalendar year (integer) series`"GDP_PER_HOUR"` or `"GDP_PER_CAPITA"` (character) valueProductivity value (numeric) unitUnit of measurement (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `year`: Calendar year (integer)
+- `series`: `"GDP_PER_HOUR"` or `"GDP_PER_CAPITA"` (character)
+- `value`: Productivity value (numeric)
+- `unit`: Unit of measurement (character)
 
 **Example**
 
@@ -352,7 +408,14 @@ get_oecd_tax(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) yearCalendar year (integer) series`"TAX_REVENUE"` (character) valueTotal tax revenue as a share of GDP (numeric) unit`"% of GDP"` (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `year`: Calendar year (integer)
+- `series`: `"TAX_REVENUE"` (character)
+- `value`: Total tax revenue as a share of GDP (numeric)
+- `unit`: `"% of GDP"` (character)
 
 **Example**
 
@@ -385,7 +448,14 @@ get_oecd_unemployment(countries = "all", start_year = 2000, refresh = FALSE)
 
 **Returns**
 
-A data frame with columns: countryISO 3166-1 alpha-3 country code (character) country_nameEnglish country name (character) periodCalendar month in `"YYYY-MM"` format (character) series`"Unemployment rate"` (character) valueUnemployment rate as a percentage of the labour force (numeric) unit`"% of labour force"` (character)
+A data frame with columns:
+
+- `country`: ISO 3166-1 alpha-3 country code (character)
+- `country_name`: English country name (character)
+- `period`: Calendar month in `"YYYY-MM"` format (character)
+- `series`: `"Unemployment rate"` (character)
+- `value`: Unemployment rate as a percentage of the labour force (numeric)
+- `unit`: `"% of labour force"` (character)
 
 **Example**
 
@@ -422,7 +492,10 @@ list_oecd_countries()
 
 **Returns**
 
-A data frame with columns: iso3ISO 3166-1 alpha-3 country code (character) nameEnglish country name (character)
+A data frame with columns:
+
+- `iso3`: ISO 3166-1 alpha-3 country code (character)
+- `name`: English country name (character)
 
 **Example**
 
