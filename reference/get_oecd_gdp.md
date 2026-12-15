@@ -82,9 +82,9 @@ if (!inherits(gdp, "try-error")) {
   head(latest[order(-latest$value), c("country_name", "value")], 10)
 }
 #>      country_name    value
-#> 12  United States 30861292
-#> 35 United Kingdom  4496301
-#> 34      Australia  2100512
+#> 27  United States 30861292
+#> 40 United Kingdom  4496301
+#> 39      Australia  2100512
 options(op)
 # }
 ```

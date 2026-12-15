@@ -78,12 +78,12 @@ gini <- try(get_oecd_inequality(c("AUS", "GBR", "USA", "DNK"), start_year = 2000
 #> Downloading from OECD API...
 if (!inherits(gini, "try-error")) head(gini)
 #>    country country_name year series  value                   unit
-#> 40     AUS    Australia 2012   GINI 0.3260 Gini coefficient (0-1)
-#> 41     AUS    Australia 2014   GINI 0.3370 Gini coefficient (0-1)
-#> 42     AUS    Australia 2016   GINI 0.3300 Gini coefficient (0-1)
-#> 43     AUS    Australia 2018   GINI 0.3250 Gini coefficient (0-1)
-#> 39     AUS    Australia 2020   GINI 0.3190 Gini coefficient (0-1)
-#> 2      DNK      Denmark 2011   GINI 0.2505 Gini coefficient (0-1)
+#> 29     AUS    Australia 2012   GINI 0.3260 Gini coefficient (0-1)
+#> 30     AUS    Australia 2014   GINI 0.3370 Gini coefficient (0-1)
+#> 31     AUS    Australia 2016   GINI 0.3300 Gini coefficient (0-1)
+#> 32     AUS    Australia 2018   GINI 0.3250 Gini coefficient (0-1)
+#> 28     AUS    Australia 2020   GINI 0.3190 Gini coefficient (0-1)
+#> 1      DNK      Denmark 2011   GINI 0.2505 Gini coefficient (0-1)
 options(op)
 # }
 ```
