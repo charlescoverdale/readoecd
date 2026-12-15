@@ -1,10 +1,10 @@
 # readoecd
 
-> Provides clean, tidy access to key economic indicators published by the 'Organisation for Economic Co-operation and Development' ('OECD'), covering GDP, CPI inflation, unemployment, tax revenue, go... Install with `install.packages("readoecd")`.
+> Provides clean, tidy access to key economic indicators published by the 'Organisation for Economic Co-operation and Development' ('OECD'), covering GDP, CPI inflation, unemployment, tax revenue, government deficit, health expenditure, education expenditure, income inequality, labour productivity, and current account balance across all 38 'OECD' member countries. Install with `install.packages("readoecd")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/readoecd/main/llms-full.txt
 
-Version: 0.3.4. License: MIT.
+Version: 0.3.5. License: MIT.
 
 ## Functions
 
