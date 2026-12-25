@@ -259,6 +259,34 @@ check_oecd_api <- function() {
   invisible(TRUE)
 }
 
+# The files in the cache folder that this package wrote. The default folder
+# is the package's own. A folder set with options(readoecd.cache_dir = ) may
+# also hold the user's work, so there only files with the names this package
+# gives them count. Names that a user might also choose are checked against
+# the first line of the file.
+.oecd_cache_files <- function(dir) {
+  files <- list.files(dir, full.names = TRUE)
+  own <- tools::R_user_dir("readoecd", "cache")
+  if (normalizePath(dir, mustWork = FALSE) == normalizePath(own, mustWork = FALSE)) {
+    return(files)
+  }
+  pattern <- paste0(
+    "^(cpi|deficit|edu|gdp|health|inequality|productivity|tax|",
+    "trade|une)_.+_[0-9]{4}\\.csv$"
+  )
+  files <- files[grepl(pattern, basename(files)) & !dir.exists(files)]
+  ours <- vapply(files, function(f) {
+    head <- tryCatch(readLines(f, n = 1L, warn = FALSE), error = function(e) "")
+    length(head) == 1L && grepl('^"?(STRUCTURE|DATAFLOW)"?,', head)
+  }, logical(1L))
+  files[ours]
+}
+
+# How many other files and folders are in the cache folder.
+.oecd_cache_others <- function(dir) {
+  length(setdiff(list.files(dir), basename(.oecd_cache_files(dir))))
+}
+
 #' Clear the readoecd local cache
 #'
 #' Deletes all files cached by `readoecd` on your local machine. After
@@ -268,11 +296,14 @@ check_oecd_api <- function() {
 #' Cached files are used for 7 days and then downloaded again; set
 #' `options(readoecd.cache_ttl = )` to a number of hours to change this.
 #'
+#' In a folder set with `options(readoecd.cache_dir = )`, only files that
+#' readoecd downloaded are deleted. Anything else there is left alone.
+#'
 #' @return Invisibly returns the number of files deleted.
 #'
 #' @examples
 #' \donttest{
-#' op <- options(readoecd.cache_dir = tempdir())
+#' op <- options(readoecd.cache_dir = file.path(tempdir(), "readoecd"))
 #' clear_oecd_cache()
 #' options(op)
 #' }
@@ -285,7 +316,8 @@ clear_oecd_cache <- function() {
     cli::cli_inform("Cache directory does not exist -- nothing to clear.")
     return(invisible(0L))
   }
-  files <- list.files(d, full.names = TRUE)
+  files <- .oecd_cache_files(d)
+  others <- .oecd_cache_others(d)
   n <- length(files)
   if (n == 0L) {
     cli::cli_inform("Cache is already empty.")
@@ -293,5 +325,8 @@ clear_oecd_cache <- function() {
   }
   file.remove(files)
   cli::cli_inform("Cleared {n} cached file{?s}.")
+  if (others > 0L) {
+    cli::cli_inform("Left {others} other file{?s} or folder{?s} there alone.")
+  }
   invisible(n)
 }

@@ -1,3 +1,12 @@
+# readoecd (development version)
+
+## Bug fixes
+
+* `clear_oecd_cache()` deletes only files that readoecd downloaded. If you
+  had pointed `options(readoecd.cache_dir = )` at a folder that held your
+  own work, it deleted every file in it. The default cache folder was never
+  affected.
+
 # readoecd 0.3.5
 
 ## Cached data now expire after 7 days

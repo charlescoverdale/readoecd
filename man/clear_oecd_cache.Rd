@@ -17,10 +17,13 @@ from the OECD API.
 \details{
 Cached files are used for 7 days and then downloaded again; set
 \code{options(readoecd.cache_ttl = )} to a number of hours to change this.
+
+In a folder set with \code{options(readoecd.cache_dir = )}, only files that
+readoecd downloaded are deleted. Anything else there is left alone.
 }
 \examples{
 \donttest{
-op <- options(readoecd.cache_dir = tempdir())
+op <- options(readoecd.cache_dir = file.path(tempdir(), "readoecd"))
 clear_oecd_cache()
 options(op)
 }
