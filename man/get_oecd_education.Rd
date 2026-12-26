@@ -8,34 +8,36 @@ get_oecd_education(countries = "all", start_year = 1990, refresh = FALSE)
 }
 \arguments{
 \item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for all available OECD members. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see available codes.}
+\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
+\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
+nothing for a country, the function says so and returns the rest.}
 
 \item{start_year}{Numeric. Earliest year to include. Defaults to \code{1990}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-A data frame with columns:
+A data frame with one row per country and year, and columns:
 \describe{
 \item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name (character)}
+\item{country_name}{English country name, as the OECD writes it (character)}
 \item{year}{Calendar year (integer)}
 \item{series}{\code{"EDU_EXPENDITURE"} (character)}
-\item{value}{Total education expenditure as a share of GDP (numeric)}
+\item{value}{Expenditure on primary to tertiary education as a share of GDP (numeric)}
 \item{unit}{\code{"\% of GDP"} (character)}
 }
 }
 \description{
-Downloads (and caches) total education expenditure as a share of GDP for
-OECD member countries from the OECD Education at a Glance (EAG) UOE
-Finance database.
+Downloads (and caches) expenditure on educational institutions as a share of
+GDP for OECD member countries from the OECD's Education at a Glance database.
 }
 \details{
-Education expenditure covers spending on educational institutions across
-all levels of education (ISCED 0--8), from all public and private sources,
-expressed as a percentage of GDP.
+Covers primary to tertiary education (ISCED 1 to 8), from public, private and
+international sources, in public and private institutions. Early childhood
+education is not included. The figures come out about three years after the
+year they describe. They are from the current edition, which no longer gives
+some early years that older editions had.
 }
 \examples{
 \donttest{

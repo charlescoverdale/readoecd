@@ -8,19 +8,20 @@ get_oecd_unemployment(countries = "all", start_year = 2000, refresh = FALSE)
 }
 \arguments{
 \item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for all 38 OECD members. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see available codes.}
+\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
+\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
+nothing for a country, the function says so and returns the rest.}
 
 \item{start_year}{Numeric. Earliest year to include. Defaults to \code{2000}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-A data frame with columns:
+A data frame with one row per country and month, and columns:
 \describe{
 \item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name (character)}
+\item{country_name}{English country name, as the OECD writes it (character)}
 \item{period}{Calendar month in \code{"YYYY-MM"} format (character)}
 \item{series}{\code{"Unemployment rate"} (character)}
 \item{value}{Unemployment rate as a percentage of the labour force (numeric)}
@@ -33,23 +34,17 @@ member countries from the OECD Labour Force Statistics database.
 }
 \details{
 Returns the seasonally adjusted unemployment rate as a percentage of the
-labour force, for persons aged 15 and over (total, both sexes). This is
-the standard harmonised series used for cross-country comparisons.
+labour force, for everyone aged 15 and over. The OECD has no monthly rate for
+New Zealand or Switzerland, which report by quarter.
 }
 \examples{
 \donttest{
 op <- options(readoecd.cache_dir = tempdir())
-# All OECD members since 2010
-une <- try(get_oecd_unemployment(start_year = 2010))
-
-# Australia and UK since 2020
 une <- try(get_oecd_unemployment(c("AUS", "GBR"), start_year = 2020))
-
 if (!inherits(une, "try-error")) {
-  # Which country had the highest unemployment in 2020?
+  # Average rate in 2020
   une2020 <- une[startsWith(une$period, "2020"), ]
-  une2020_avg <- aggregate(value ~ country_name, une2020, mean)
-  head(une2020_avg[order(-une2020_avg$value), ], 5)
+  aggregate(value ~ country_name, une2020, mean)
 }
 options(op)
 }

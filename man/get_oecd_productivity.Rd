@@ -8,32 +8,34 @@ get_oecd_productivity(countries = "all", start_year = 1990, refresh = FALSE)
 }
 \arguments{
 \item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for all available OECD members. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see available codes.}
+\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
+\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
+nothing for a country, the function says so and returns the rest.}
 
 \item{start_year}{Numeric. Earliest year to include. Defaults to \code{1990}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-A data frame with columns:
+A data frame with one row per country and year, and columns:
 \describe{
 \item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name (character)}
+\item{country_name}{English country name, as the OECD writes it (character)}
 \item{year}{Calendar year (integer)}
-\item{series}{\code{"GDP_PER_HOUR"} or \code{"GDP_PER_CAPITA"} (character)}
-\item{value}{Productivity value (numeric)}
-\item{unit}{Unit of measurement (character)}
+\item{series}{\code{"GDP_PER_HOUR"} (character)}
+\item{value}{GDP per hour worked (numeric)}
+\item{unit}{\code{"USD PPP per hour, 2020 prices"} (character)}
 }
 }
 \description{
-Downloads (and caches) labour productivity data for OECD member countries
-from the OECD Productivity Database (PDB).
+Downloads (and caches) labour productivity for OECD member countries from the
+OECD Productivity Database.
 }
 \details{
-Returns GDP per hour worked where available (in USD purchasing power
-parities), falling back to GDP per capita. Values are at current prices.
+Returns GDP per hour worked, in US dollars at the purchasing power parities
+and prices of one base year (2020 at the time of writing). Changes over time
+are therefore changes in volume, without inflation.
 }
 \examples{
 \donttest{

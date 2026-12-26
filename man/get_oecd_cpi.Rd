@@ -8,19 +8,20 @@ get_oecd_cpi(countries = "all", start_year = 1990, refresh = FALSE)
 }
 \arguments{
 \item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for all available OECD members. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see available codes.}
+\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
+\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
+nothing for a country, the function says so and returns the rest.}
 
 \item{start_year}{Numeric. Earliest year to include. Defaults to \code{1990}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-A data frame with columns:
+A data frame with one row per country and year, and columns:
 \describe{
 \item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name (character)}
+\item{country_name}{English country name, as the OECD writes it (character)}
 \item{year}{Calendar year (integer)}
 \item{series}{\code{"CPI_INFLATION"} (character)}
 \item{value}{Annual CPI inflation rate (numeric)}
@@ -29,12 +30,22 @@ A data frame with columns:
 }
 \description{
 Downloads (and caches) annual consumer price inflation for OECD member
-countries from the OECD Prices database (COICOP 1999 classification).
+countries from the OECD Prices database.
 }
 \details{
-Returns the year-on-year percentage change in the Consumer Price Index
-(CPI) for total expenditure, not seasonally adjusted. This is the standard
-harmonised measure of headline inflation used for cross-country comparisons.
+Returns the change on a year earlier in each country's own Consumer Price
+Index, for all items. National indices differ in what they cover. For the
+United Kingdom the OECD uses CPIH, which includes owner occupiers' housing
+costs: 7.9\% in 2022, where the headline CPI rose 9.1\%. For inflation measured
+the same way in every European country, use the harmonised index (HICP), for
+example \code{ecb_hicp()} in the \pkg{readecb} package.
+
+The OECD has two tables, because countries are moving to a new classification
+of spending (COICOP 2018). This function uses the older table where it has a
+value, and the newer one for the years it lacks.
+
+A year is missing if the OECD gives no average for it. That is so for the
+United States in 2025, where no CPI was published for October.
 }
 \examples{
 \donttest{

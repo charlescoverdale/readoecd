@@ -20,148 +20,194 @@ oecd_cache_ttl <- function() {
   ttl
 }
 
-# Build cache file path from dataset + countries + start_year
-oecd_cache_path <- function(dataset_tag, countries, start_year) {
-  countries_str <- paste(sort(countries), collapse = "_")
-  filename <- paste0(dataset_tag, "_", countries_str, "_", start_year, ".csv")
-  file.path(oecd_cache_dir(), filename)
+# Cache file: the function's tag and the MD5 of the whole address, so two
+# different requests never share a file and a long list of countries does not
+# make a name too long for the disk.
+oecd_cache_path <- function(tag, url) {
+  tmp <- tempfile()
+  on.exit(unlink(tmp))
+  writeBin(charToRaw(enc2utf8(url)), tmp)
+  file.path(oecd_cache_dir(), paste0(tag, "_", unname(tools::md5sum(tmp)), ".csv"))
 }
 
-# Core fetch: download CSV from OECD API and cache it
-# dataflow:  e.g. "OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0"
-# filter:    e.g. "AUS+GBR..PT_LF_SUB._Z.Y._T.Y_GE15..M"
-# tag:       short identifier used in the cache filename
-oecd_fetch <- function(dataflow, filter, tag, start_year, refresh = FALSE) {
-  cache_countries <- if (identical(filter, "all")) "all" else filter
-  path <- oecd_cache_path(tag, cache_countries, start_year)
-
-  if (!refresh && file.exists(path)) {
-    age <- difftime(Sys.time(), file.info(path)$mtime, units = "hours")
-    if (as.numeric(age) < oecd_cache_ttl()) {
-      return(utils::read.csv(path, stringsAsFactors = FALSE))
-    }
+# Write beside the final file, then move it there: an interrupted write never
+# leaves half a file or destroys a good copy.
+oecd_cache_write <- function(lines, path) {
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  part <- tempfile("part_", tmpdir = dirname(path))
+  on.exit(unlink(part))
+  ok <- tryCatch(suppressWarnings({
+    writeLines(lines, part, useBytes = TRUE)
+    file.rename(part, path)
+  }), error = function(e) FALSE)
+  if (!ok) {
+    cli::cli_warn("Could not save the download in {.path {dirname(path)}}. The data are returned as usual.")
   }
+}
 
-  url <- paste0(
-    OECD_API_BASE, "/", dataflow, "/", filter,
-    "?startPeriod=", start_year,
-    "&format=csvfilewithlabels"
+# Every column is text except the value: a code must not become a number.
+oecd_parse <- function(lines) {
+  df <- utils::read.csv(
+    text = lines, stringsAsFactors = FALSE, check.names = FALSE,
+    colClasses = "character", na.strings = "", encoding = "UTF-8"
   )
-
-  dir.create(oecd_cache_dir(), showWarnings = FALSE, recursive = TRUE)
-
-  cli::cli_inform("Downloading from OECD API...")
-
-  resp <- tryCatch(
-    httr2::request(url) |>
-      httr2::req_timeout(120) |>
-      # Stay under the OECD's rate limit rather than discovering it. The
-      # portal starts refusing after a few dozen requests in quick
-      # succession, which a test suite or a loop over countries reaches
-      # easily. One request per second costs nothing on a single call.
-      httr2::req_throttle(rate = 1) |>
-      httr2::req_retry(
-        max_tries = 3, backoff = ~ 5,
-        # 429 carries a Retry-After the default handler honours; 5xx from
-        # this portal are transient too.
-        is_transient = function(resp) {
-          httr2::resp_status(resp) == 429L || httr2::resp_status(resp) >= 500L
-        }
-      ) |>
-      # Return the response rather than throwing on 4xx and 5xx. Without this,
-      # req_perform() raised on every HTTP error and the tryCatch below
-      # reported all of them as "Failed to reach the OECD API", telling users
-      # to check their internet connection when the API had in fact answered.
-      # It also made the status handling further down unreachable.
-      httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform(),
-    error = function(e) {
-      # Now only genuine transport failures land here: no DNS, no route,
-      # connection refused, or the 120s timeout expiring.
-      cli::cli_abort(c(
-        "Could not reach the OECD API at {.url {url}}.",
-        "i" = "The request did not complete, so the API returned nothing to
-               interpret. Check your internet connection or proxy settings.",
-        "i" = "Original error: {conditionMessage(e)}"
-      ))
-    }
-  )
-
-  status <- httr2::resp_status(resp)
-
-  if (status == 429) {
-    cli::cli_abort(c(
-      "OECD API rate limit exceeded.",
-      "i" = "Wait a few minutes and try again.",
-      "i" = "Use {.code refresh = FALSE} (the default) to avoid repeated downloads."
-    ))
-  }
-
-  if (status == 422) {
-    cli::cli_abort(c(
-      "OECD API rejected the query for dataset {.val {tag}} (HTTP 422).",
-      "i" = "This means the dataflow's dimensions have changed and the
-             filter this package sends no longer matches it.",
-      "i" = "Response: {.val {substr(httr2::resp_body_string(resp), 1, 120)}}",
-      "i" = "This is a package bug, not something you can work around.
-             Please report it at
-             {.url https://github.com/charlescoverdale/readoecd/issues}"
-    ))
-  }
-
-  if (status == 404) {
-    cli::cli_abort(c(
-      "OECD API returned 404 for dataset {.val {tag}}.",
-      "i" = "The OECD periodically migrates dataset identifiers.",
-      "i" = "Check for a package update: {.run update.packages('readoecd')}",
-      "i" = "Or report at: {.url https://github.com/charlescoverdale/readoecd/issues}"
-    ))
-  }
-
-  if (status != 200) {
-    cli::cli_abort(c(
-      "OECD API returned HTTP {status} for dataset {.val {tag}}.",
-      "i" = "Report at: {.url https://github.com/charlescoverdale/readoecd/issues}"
-    ))
-  }
-
-  raw <- httr2::resp_body_string(resp)
-  df  <- utils::read.csv(text = raw, stringsAsFactors = FALSE)
-
-  utils::write.csv(df, path, row.names = FALSE)
+  df$OBS_VALUE <- suppressWarnings(as.numeric(df$OBS_VALUE))
   df
 }
 
-# Return a zero-row result data frame with the standard column schema.
-empty_oecd_result <- function() {
-  data.frame(
-    country      = character(0),
-    country_name = character(0),
-    year         = integer(0),
-    series       = character(0),
-    value        = numeric(0),
-    unit         = character(0),
-    stringsAsFactors = FALSE
+# Send one request to the OECD. The reply comes back whatever its status.
+oecd_send <- function(url, seconds) {
+  req <- httr2::request(url)
+  req <- httr2::req_timeout(req, seconds)
+  # The OECD allows about 60 downloads an hour. This spaces out a loop over
+  # countries or functions.
+  req <- httr2::req_throttle(req, capacity = 5, fill_time_s = 5)
+  req <- httr2::req_retry(
+    req, max_tries = 3, backoff = ~ 5,
+    is_transient = function(resp) {
+      # httr2 sleeps for as long as the server asks, which can be an hour. A
+      # long wait is reported instead.
+      wait <- httr2::resp_retry_after(resp)
+      httr2::resp_status(resp) >= 500L ||
+        (httr2::resp_status(resp) == 429L && !is.na(wait) && wait <= 20)
+    }
+  )
+  req <- httr2::req_error(req, is_error = function(resp) FALSE)
+  tryCatch(
+    httr2::req_perform(req),
+    error = function(e) {
+      cli::cli_abort(c(
+        "Could not reach the OECD API.",
+        "i" = "The OECD's service may be busy, or your connection may be down. Try again later.",
+        "x" = "{conditionMessage(e)}"
+      ), class = "readoecd_offline_error", call = NULL)
+    }
   )
 }
 
-# Locate the human-readable country name column in an OECD CSV response.
-# OECD's csvfilewithlabels format adds label columns adjacent to code columns;
-# the name for REF_AREA is usually "Reference.area" (R coerces spaces to dots).
-oecd_country_name_col <- function(df) {
-  cand  <- c("Reference.area", "Reference area", "REF_AREA")
-  found <- intersect(cand, names(df))
-  if (length(found) > 0) found[1] else "REF_AREA"
+oecd_body <- function(resp) {
+  if (httr2::resp_has_body(resp)) httr2::resp_body_string(resp) else ""
 }
 
-# Build an OECD filter string with country substitution.
-# template uses "COUNTRIES" as a placeholder for the country codes.
-build_filter <- function(template, countries) {
-  if (identical(countries, "all")) {
-    gsub("COUNTRIES", "", template)
-  } else {
-    gsub("COUNTRIES", paste(countries, collapse = "+"), template)
+# Turn a refusal into an error that says what happened.
+oecd_refused <- function(resp, tag) {
+  status <- httr2::resp_status(resp)
+  if (status == 429L) {
+    cli::cli_abort(c(
+      "The OECD's rate limit has been reached.",
+      "i" = "It allows about 60 downloads an hour. Wait before trying again.",
+      "i" = "Data already downloaded are still read from the cache."
+    ), class = "readoecd_http_error", call = NULL)
   }
+  if (status >= 500L) {
+    cli::cli_abort(c(
+      "The OECD API is temporarily unavailable (HTTP {status}).",
+      "i" = "Try again later."
+    ), class = "readoecd_http_error", call = NULL)
+  }
+  reply <- substr(trimws(gsub("<[^>]*>|[[:space:]]+", " ", oecd_body(resp))), 1L, 150L)
+  cli::cli_abort(c(
+    "The OECD API refused the request for {.val {tag}} (HTTP {status}).",
+    if (nzchar(reply)) c("x" = "The OECD says: {reply}"),
+    "i" = "The OECD has probably moved or changed this table. Check for a newer version of readoecd, or report it at {.url https://github.com/charlescoverdale/readoecd/issues}."
+  ), class = "readoecd_http_error", call = NULL)
+}
+
+# Download one table, or read it from the cache. `key` is the OECD's key with
+# COUNTRIES in place of the countries. The result has the OECD's own columns.
+# NULL means the OECD has nothing for these countries and years.
+oecd_fetch <- function(dataflow, key, tag, countries, start_year, refresh = FALSE) {
+  areas <- if (is.null(countries)) "" else paste(countries, collapse = "+")
+  url <- paste0(
+    OECD_API_BASE, "/", dataflow, "/", sub("COUNTRIES", areas, key, fixed = TRUE),
+    "?startPeriod=", start_year, "&format=csvfilewithlabels"
+  )
+  path <- oecd_cache_path(tag, url)
+  if (!refresh && file.exists(path)) {
+    age <- difftime(Sys.time(), file.info(path)$mtime, units = "hours")
+    if (as.numeric(age) < oecd_cache_ttl()) {
+      return(oecd_parse(readLines(path, warn = FALSE, encoding = "UTF-8")))
+    }
+  }
+
+  cli::cli_inform("Downloading from OECD API...")
+  resp <- oecd_send(url, 120)
+  # The OECD answers 404 both when a table has gone and when it has no rows
+  # for the request. Only the words differ.
+  if (httr2::resp_status(resp) == 404L && grepl("NoRecordsFound", oecd_body(resp), fixed = TRUE)) {
+    return(NULL)
+  }
+  if (httr2::resp_status(resp) != 200L) oecd_refused(resp, tag)
+
+  lines <- strsplit(oecd_body(resp), "\r?\n")[[1L]]
+  needed <- c("REF_AREA", "Reference area", "TIME_PERIOD", "OBS_VALUE")
+  if (length(lines) == 0L || !all(vapply(needed, grepl, TRUE, x = lines[[1L]], fixed = TRUE))) {
+    cli::cli_abort("The OECD API sent something other than data for {.val {tag}}. Try again later.",
+                   class = "readoecd_http_error", call = NULL)
+  }
+  if (length(lines) < 2L) return(NULL)
+  df <- oecd_parse(lines)
+  oecd_cache_write(lines, path)
+  df
+}
+
+# The result every get_oecd_*() function returns: members only, no blanks,
+# in order, and one row for each country and period.
+#
+# More than one row means the OECD has split the table in a way this version
+# does not know about. The rows cannot be told apart in the result, so that is
+# an error.
+oecd_result <- function(df, countries, series, unit, period = "year") {
+  if (is.null(df)) {
+    df <- data.frame(REF_AREA = character(), `Reference area` = character(),
+                     TIME_PERIOD = character(), OBS_VALUE = numeric(), check.names = FALSE)
+  }
+  df <- df[df$REF_AREA %in% list_oecd_countries()$iso3 & !is.na(df$OBS_VALUE), , drop = FALSE]
+  if (anyDuplicated(df[c("REF_AREA", "TIME_PERIOD")])) {
+    cli::cli_abort(c(
+      "The OECD now gives several values for the same country and period in {.val {series}}.",
+      "i" = "The table has changed. Please report it at {.url https://github.com/charlescoverdale/readoecd/issues}."
+    ), class = "readoecd_table_error", call = NULL)
+  }
+  oecd_say_missing(countries, unique(df$REF_AREA))
+  df <- df[order(df$REF_AREA, df$TIME_PERIOD), , drop = FALSE]
+  out <- data.frame(
+    country      = df$REF_AREA,
+    country_name = df[["Reference area"]],
+    when         = if (period == "year") as.integer(df$TIME_PERIOD) else df$TIME_PERIOD,
+    series       = rep_len(series, nrow(df)),
+    value        = df$OBS_VALUE,
+    unit         = rep_len(unit, nrow(df)),
+    stringsAsFactors = FALSE
+  )
+  names(out)[3L] <- period
+  rownames(out) <- NULL
+  out
+}
+
+# Say which countries came back with nothing. `countries` is NULL for all.
+oecd_say_missing <- function(countries, got) {
+  members <- list_oecd_countries()
+  asked <- if (is.null(countries)) members$iso3 else countries
+  none <- members$name[members$iso3 %in% setdiff(asked, got)]
+  if (length(none) == 0L) return(invisible())
+  if (length(none) == length(asked)) {
+    cli::cli_abort("The OECD has no data for {none} in this table and period.",
+                   class = "readoecd_no_data", call = NULL)
+  }
+  if (is.null(countries)) {
+    cli::cli_inform("The OECD has no data for {none} in this table and period.")
+  } else {
+    cli::cli_warn("The OECD has no data for {none} in this table and period.", call = NULL)
+  }
+}
+
+# The earliest year: one whole number.
+validate_start_year <- function(start_year) {
+  ok <- length(start_year) == 1L && !is.na(start_year) &&
+    grepl("^[12][0-9]{3}$", trimws(as.character(start_year)))
+  if (!ok) cli::cli_abort("{.arg start_year} must be one year, such as {.val {2000}}.", call = NULL)
+  as.integer(start_year)
 }
 
 #' List OECD member countries
@@ -202,28 +248,24 @@ list_oecd_countries <- function() {
   )
 }
 
-# Validate country codes and return informative error
-# Keep OECD members only. With countries = "all" the API filter leaves the
-# reference area open, and the response also carries aggregates ("OECD",
-# "EU27_2020", "OECD Europe") and partner economies (India, Indonesia).
-# "all" is documented as the 38 members, and an aggregate row mixed in
-# among them is double-counted by any sum or average over the result.
-oecd_members_only <- function(result) {
-  result[result$country %in% list_oecd_countries()$iso3, , drop = FALSE]
-}
-
+# Check country codes. NULL stands for every member.
 validate_countries <- function(countries) {
-  if (identical(countries, "all")) return(invisible(NULL))
+  if (identical(countries, "all")) return(NULL)
+  if (!is.character(countries) || length(countries) == 0L) {
+    cli::cli_abort("{.arg countries} must be {.val all} or one or more ISO3 codes, such as {.val AUS}.",
+                   call = NULL)
+  }
   valid <- list_oecd_countries()$iso3
-  bad   <- setdiff(toupper(countries), valid)
+  countries <- unique(toupper(trimws(countries)))
+  bad <- setdiff(countries, valid)
   if (length(bad) > 0) {
     cli::cli_abort(c(
       "{.val {bad}} {?is/are} not valid OECD member ISO3 code{?s}.",
       "i" = "Run {.fn list_oecd_countries} to see all 38 member codes.",
-      "i" = "Note: partner countries (e.g. China, India) are not included."
-    ))
+      "i" = "Partner countries such as China and India are not included."
+    ), call = NULL)
   }
-  toupper(countries)
+  countries
 }
 
 #' Check OECD API connectivity
@@ -242,19 +284,13 @@ validate_countries <- function(countries) {
 #' @family utilities
 #' @export
 check_oecd_api <- function() {
-  url <- paste0(
+  resp <- oecd_send(paste0(
     OECD_API_BASE,
     "/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/",
-    "AUS..PT_LF_SUB._Z.Y._T.Y_GE15..M",
+    "AUS..PT_LF_SUB._Z.Y._T.Y_GE15._Z.M",
     "?startPeriod=2024&lastNObservations=1&format=csvfilewithlabels"
-  )
-  resp <- tryCatch(
-    httr2::request(url) |> httr2::req_timeout(30) |> httr2::req_perform(),
-    error = function(e) NULL
-  )
-  if (is.null(resp) || httr2::resp_status(resp) != 200) {
-    cli::cli_abort("OECD API is not reachable. Check your internet connection.")
-  }
+  ), 30)
+  if (httr2::resp_status(resp) != 200L) oecd_refused(resp, "check")
   cli::cli_inform("OECD API is reachable.")
   invisible(TRUE)
 }
@@ -272,7 +308,7 @@ check_oecd_api <- function() {
   }
   pattern <- paste0(
     "^(cpi|deficit|edu|gdp|health|inequality|productivity|tax|",
-    "trade|une)_.+_[0-9]{4}\\.csv$"
+    "trade|une)_(.+_[0-9]{4}|[0-9a-f]{32})\\.csv$"
   )
   files <- files[grepl(pattern, basename(files)) & !dir.exists(files)]
   ours <- vapply(files, function(f) {

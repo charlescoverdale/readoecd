@@ -8,43 +8,43 @@ get_oecd_gdp(countries = "all", start_year = 1990, refresh = FALSE)
 }
 \arguments{
 \item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for all 38 OECD members. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see available codes.}
+\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
+\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
+nothing for a country, the function says so and returns the rest.}
 
 \item{start_year}{Numeric. Earliest year to include. Defaults to \code{1990}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-A data frame with columns:
+A data frame with one row per country and year, and columns:
 \describe{
 \item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name (character)}
+\item{country_name}{English country name, as the OECD writes it (character)}
 \item{year}{Calendar year (integer)}
 \item{series}{\code{"GDP"} (character)}
-\item{value}{GDP value at current prices (numeric)}
-\item{unit}{Unit of measurement (character)}
+\item{value}{GDP in millions of US dollars (numeric)}
+\item{unit}{\code{"Millions USD PPP, current prices"} (character)}
 }
 }
 \description{
-Downloads (and caches) annual gross domestic product (GDP) at current
-prices for OECD member countries from the OECD National Accounts database.
+Downloads (and caches) annual gross domestic product (GDP) for OECD member
+countries from the OECD National Accounts database.
 }
 \details{
-GDP is measured using the expenditure approach (Table 1 of the OECD Main
-National Accounts), valued at current prices in US dollars converted using
-purchasing power parities (PPPs) where available.
+GDP is at current prices and converted to US dollars with purchasing power
+parities (PPPs), so countries can be compared in any one year. It includes
+inflation, so it is not a measure of real growth.
 }
 \examples{
 \donttest{
 op <- options(readoecd.cache_dir = tempdir())
 gdp <- try(get_oecd_gdp(c("AUS", "GBR", "USA"), start_year = 2010))
-
 if (!inherits(gdp, "try-error")) {
-  # Largest OECD economies
+  # The latest year, largest first
   latest <- gdp[gdp$year == max(gdp$year), ]
-  head(latest[order(-latest$value), c("country_name", "value")], 10)
+  latest[order(-latest$value), c("country_name", "year", "value")]
 }
 options(op)
 }

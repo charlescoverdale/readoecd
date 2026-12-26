@@ -1,86 +1,35 @@
-# Income Inequality -- OECD Wealth, Income and Equality (WISE) IDD
-# Agency:   OECD.WISE.INE
-# Dataflow: DSD_WISE_IDD@DF_IDD v1.0
-#
-# Dimensions (9):
-#   REF_AREA . FREQ . MEASURE . STATISTICAL_OPERATION . UNIT_MEASURE .
-#   AGE . METHODOLOGY . DEFINITION . POVERTY_LINE
-#
-# Filter: FREQ=A, all other dimensions open.
-# parse_inequality() retains the Gini coefficient of disposable income
-# (MEASURE = INC_DISP_GINI) for the total population.
-
-OECD_INEQUALITY_DATAFLOW        <- "OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,1.0"
-OECD_INEQUALITY_FILTER_TEMPLATE <- "COUNTRIES.A........"
-
-parse_inequality <- function(df) {
-  if (nrow(df) == 0) return(empty_oecd_result())
-
-  # Gini coefficient of disposable income
-  gini_codes <- c("INC_DISP_GINI", "GINI_DISP", "INC_GINI", "GINI")
-  if ("MEASURE" %in% names(df)) {
-    avail <- unique(df[["MEASURE"]])
-    keep  <- intersect(gini_codes, avail)
-    if (length(keep) > 0) {
-      df <- df[df[["MEASURE"]] == keep[1], ]
-    } else {
-      cli::cli_warn(c(
-        "Could not identify Gini coefficient measure in this dataset.",
-        "i" = "Available measures: {.val {avail}}",
-        "i" = "Report at: {.url https://github.com/charlescoverdale/readoecd/issues}"
-      ))
-      return(empty_oecd_result())
-    }
-  }
-
-  # Total population (AGE = _T or _Z)
-  if ("AGE" %in% names(df))
-    df <- df[df[["AGE"]] %in% c("_T", "_Z", "TOTAL"), ]
-
-  # Current methodology only (avoid mixing old/new series)
-  if ("METHODOLOGY" %in% names(df)) {
-    meth <- unique(df[["METHODOLOGY"]])
-    pref <- intersect(c("METH2012", "METH2011", "_Z"), meth)
-    if (length(pref) > 0) df <- df[df[["METHODOLOGY"]] == pref[1], ]
-  }
-
-  if (nrow(df) == 0) return(empty_oecd_result())
-
-  cname  <- oecd_country_name_col(df)
-  result <- data.frame(
-    country      = df[["REF_AREA"]],
-    country_name = df[[cname]],
-    year         = suppressWarnings(as.integer(df[["TIME_PERIOD"]])),
-    series       = "GINI",
-    value        = suppressWarnings(as.numeric(df[["OBS_VALUE"]])),
-    unit         = "Gini coefficient (0-1)",
-    stringsAsFactors = FALSE
-  )
-  result <- result[!is.na(result$value) & !is.na(result$year), ]
-  result[order(result$country, result$year), ]
-}
+# Income Distribution Database. Key:
+# REF_AREA . FREQ . MEASURE . STATISTICAL_OPERATION . UNIT_MEASURE . AGE .
+# METHODOLOGY . DEFINITION . POVERTY_LINE. METH2012 is the definition of income
+# since 2012.
 
 #' Get OECD income inequality data
 #'
 #' Downloads (and caches) the Gini coefficient of disposable income for OECD
-#' member countries from the OECD Income Distribution Database (IDD).
+#' member countries from the OECD Income Distribution Database.
 #'
-#' The Gini coefficient measures income inequality on a scale from 0 (perfect
-#' equality) to 1 (maximum inequality). Disposable income is household income
-#' after taxes and transfers. The series follows the OECD METH2012 methodology
-#' where available for consistency across countries and time.
+#' The Gini coefficient runs from 0 (everyone has the same income) to 1 (one
+#' person has it all). Disposable income is household income after taxes and
+#' transfers, adjusted for the size of the household. The figures use the
+#' OECD's definition of income since 2012, for the whole population.
+#'
+#' Some countries changed their survey or method. Where the OECD publishes both
+#' the old and the new figure for a year (France in 2020, for example), this
+#' function returns the new one. Years before the change are on the old basis, so
+#' a small step at that point need not be a real change.
 #'
 #' @param countries Character vector of ISO 3166-1 alpha-3 country codes, or
-#'   `"all"` for all available OECD members. Defaults to `"all"`. Run
-#'   [list_oecd_countries()] to see available codes.
+#'   `"all"` for every OECD member. Defaults to `"all"`. Run
+#'   [list_oecd_countries()] to see the codes. If the OECD has
+#'   nothing for a country, the function says so and returns the rest.
 #' @param start_year Numeric. Earliest year to include. Defaults to `1990`.
-#' @param refresh Logical. If `TRUE`, re-download even if a cached copy
+#' @param refresh Logical. If `TRUE`, download again even if a cached copy
 #'   exists. Defaults to `FALSE`.
 #'
-#' @return A data frame with columns:
+#' @return A data frame with one row per country and year, and columns:
 #' \describe{
 #'   \item{country}{ISO 3166-1 alpha-3 country code (character)}
-#'   \item{country_name}{English country name (character)}
+#'   \item{country_name}{English country name, as the OECD writes it (character)}
 #'   \item{year}{Calendar year (integer)}
 #'   \item{series}{`"GINI"` (character)}
 #'   \item{value}{Gini coefficient of disposable income (numeric)}
@@ -97,14 +46,21 @@ parse_inequality <- function(df) {
 #'
 #' @family social indicators
 #' @export
-get_oecd_inequality <- function(countries = "all", start_year = 1990,
-                                refresh = FALSE) {
-  countries <- validate_countries(countries)
-  filter    <- build_filter(OECD_INEQUALITY_FILTER_TEMPLATE, countries)
-  tag       <- if (is.null(countries)) "inequality_all" else
-    paste0("inequality_", paste(sort(countries), collapse = "_"))
-  raw    <- oecd_fetch(OECD_INEQUALITY_DATAFLOW, filter, tag, start_year,
-                       refresh)
-  result <- oecd_members_only(parse_inequality(raw))
-  result[result$year >= start_year, ]
+get_oecd_inequality <- function(countries = "all", start_year = 1990, refresh = FALSE) {
+  countries  <- validate_countries(countries)
+  start_year <- validate_start_year(start_year)
+  df <- oecd_fetch("OECD.WISE.INE,DSD_WISE_IDD@DF_IDD,1.0",
+                   "COUNTRIES.A.INC_DISP_GINI..0_TO_1._T.METH2012..",
+                   "inequality", countries, start_year, refresh)
+  oecd_result(gini_current(df), countries, "GINI", "Gini coefficient (0-1)")
+}
+
+# Where a country and year has both the current definition (D_CUR) and an
+# earlier one (D_PREV, D_INC), keep the current one.
+gini_current <- function(df) {
+  if (is.null(df)) return(NULL)
+  df <- df[!is.na(df$OBS_VALUE), , drop = FALSE]
+  id <- paste(df$REF_AREA, df$TIME_PERIOD)
+  current <- df$DEFINITION == "D_CUR"
+  df[current | !id %in% id[current], , drop = FALSE]
 }

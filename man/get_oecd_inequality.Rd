@@ -8,19 +8,20 @@ get_oecd_inequality(countries = "all", start_year = 1990, refresh = FALSE)
 }
 \arguments{
 \item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for all available OECD members. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see available codes.}
+\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
+\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
+nothing for a country, the function says so and returns the rest.}
 
 \item{start_year}{Numeric. Earliest year to include. Defaults to \code{1990}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-A data frame with columns:
+A data frame with one row per country and year, and columns:
 \describe{
 \item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name (character)}
+\item{country_name}{English country name, as the OECD writes it (character)}
 \item{year}{Calendar year (integer)}
 \item{series}{\code{"GINI"} (character)}
 \item{value}{Gini coefficient of disposable income (numeric)}
@@ -29,13 +30,18 @@ A data frame with columns:
 }
 \description{
 Downloads (and caches) the Gini coefficient of disposable income for OECD
-member countries from the OECD Income Distribution Database (IDD).
+member countries from the OECD Income Distribution Database.
 }
 \details{
-The Gini coefficient measures income inequality on a scale from 0 (perfect
-equality) to 1 (maximum inequality). Disposable income is household income
-after taxes and transfers. The series follows the OECD METH2012 methodology
-where available for consistency across countries and time.
+The Gini coefficient runs from 0 (everyone has the same income) to 1 (one
+person has it all). Disposable income is household income after taxes and
+transfers, adjusted for the size of the household. The figures use the
+OECD's definition of income since 2012, for the whole population.
+
+Some countries changed their survey or method. Where the OECD publishes both
+the old and the new figure for a year (France in 2020, for example), this
+function returns the new one. Years before the change are on the old basis, so
+a small step at that point need not be a real change.
 }
 \examples{
 \donttest{

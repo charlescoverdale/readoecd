@@ -8,19 +8,20 @@ get_oecd_tax(countries = "all", start_year = 1990, refresh = FALSE)
 }
 \arguments{
 \item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for all available OECD members. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see available codes.}
+\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
+\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
+nothing for a country, the function says so and returns the rest.}
 
 \item{start_year}{Numeric. Earliest year to include. Defaults to \code{1990}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-A data frame with columns:
+A data frame with one row per country and year, and columns:
 \describe{
 \item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name (character)}
+\item{country_name}{English country name, as the OECD writes it (character)}
 \item{year}{Calendar year (integer)}
 \item{series}{\code{"TAX_REVENUE"} (character)}
 \item{value}{Total tax revenue as a share of GDP (numeric)}
@@ -29,7 +30,12 @@ A data frame with columns:
 }
 \description{
 Downloads (and caches) total tax revenue as a share of GDP for OECD member
-countries from the OECD Revenue Statistics Comparator database.
+countries from the OECD Revenue Statistics database.
+}
+\details{
+Covers every level of government and every kind of tax, including compulsory
+social security contributions. The latest year is the OECD's first estimate,
+and some countries are missing from it.
 }
 \examples{
 \donttest{

@@ -2,47 +2,47 @@
 % Please edit documentation in R/trade.R
 \name{get_oecd_current_account}
 \alias{get_oecd_current_account}
-\title{Get OECD trade (balance of payments) data}
+\title{Get OECD current account data}
 \usage{
 get_oecd_current_account(countries = "all", start_year = 1990, refresh = FALSE)
 }
 \arguments{
 \item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for all available OECD members. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see available codes.}
+\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
+\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
+nothing for a country, the function says so and returns the rest.}
 
 \item{start_year}{Numeric. Earliest year to include. Defaults to \code{1990}.}
 
-\item{refresh}{Logical. If \code{TRUE}, re-download even if a cached copy
+\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
 exists. Defaults to \code{FALSE}.}
 }
 \value{
-A data frame with columns:
+A data frame with one row per country and year, and columns:
 \describe{
 \item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name (character)}
+\item{country_name}{English country name, as the OECD writes it (character)}
 \item{year}{Calendar year (integer)}
-\item{series}{\code{"CURRENT_ACCOUNT"} or \code{"CURRENT_ACCOUNT_GOODS_SERVICES"}
-(character)}
-\item{value}{Current account balance in millions USD (numeric)}
+\item{series}{\code{"CURRENT_ACCOUNT"} (character)}
+\item{value}{Current account balance in millions of US dollars (numeric)}
 \item{unit}{\code{"Millions USD (exchange rate)"} (character)}
 }
 }
 \description{
-Downloads (and caches) annual current account balance data for OECD member
-countries from the OECD Balance of Payments (BOP) database.
+Downloads (and caches) the annual current account balance of OECD member
+countries from the OECD Balance of Payments database.
 }
 \details{
-Returns the current account balance (credits minus debits) with the rest of
-the world, in millions of US dollars at current exchange rates. A positive
-value indicates a current account surplus; a negative value indicates a
+The balance is trade in goods and services, plus income earned abroad and
+transfers, with the rest of the world. It is in millions of US dollars at
+market exchange rates. A positive value is a surplus and a negative value a
 deficit.
 }
 \examples{
 \donttest{
 op <- options(readoecd.cache_dir = tempdir())
-trade <- try(get_oecd_current_account(c("AUS", "DEU", "USA"), start_year = 2000))
-if (!inherits(trade, "try-error")) head(trade)
+ca <- try(get_oecd_current_account(c("AUS", "DEU", "USA"), start_year = 2000))
+if (!inherits(ca, "try-error")) head(ca)
 options(op)
 }
 
