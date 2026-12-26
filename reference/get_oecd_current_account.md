@@ -1,7 +1,7 @@
-# Get OECD trade (balance of payments) data
+# Get OECD current account data
 
-Downloads (and caches) annual current account balance data for OECD
-member countries from the OECD Balance of Payments (BOP) database.
+Downloads (and caches) the annual current account balance of OECD member
+countries from the OECD Balance of Payments database.
 
 ## Usage
 
@@ -14,9 +14,10 @@ get_oecd_current_account(countries = "all", start_year = 1990, refresh = FALSE)
 - countries:
 
   Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for
-  all available OECD members. Defaults to `"all"`. Run
+  every OECD member. Defaults to `"all"`. Run
   [`list_oecd_countries()`](https://charlescoverdale.github.io/readoecd/reference/list_oecd_countries.md)
-  to see available codes.
+  to see the codes. If the OECD has nothing for a country, the function
+  says so and returns the rest.
 
 - start_year:
 
@@ -24,12 +25,12 @@ get_oecd_current_account(countries = "all", start_year = 1990, refresh = FALSE)
 
 - refresh:
 
-  Logical. If `TRUE`, re-download even if a cached copy exists. Defaults
-  to `FALSE`.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 ## Value
 
-A data frame with columns:
+A data frame with one row per country and year, and columns:
 
 - country:
 
@@ -37,7 +38,7 @@ A data frame with columns:
 
 - country_name:
 
-  English country name (character)
+  English country name, as the OECD writes it (character)
 
 - year:
 
@@ -45,11 +46,11 @@ A data frame with columns:
 
 - series:
 
-  `"CURRENT_ACCOUNT"` or `"CURRENT_ACCOUNT_GOODS_SERVICES"` (character)
+  `"CURRENT_ACCOUNT"` (character)
 
 - value:
 
-  Current account balance in millions USD (numeric)
+  Current account balance in millions of US dollars (numeric)
 
 - unit:
 
@@ -57,10 +58,10 @@ A data frame with columns:
 
 ## Details
 
-Returns the current account balance (credits minus debits) with the rest
-of the world, in millions of US dollars at current exchange rates. A
-positive value indicates a current account surplus; a negative value
-indicates a deficit.
+The balance is trade in goods and services, plus income earned abroad
+and transfers, with the rest of the world. It is in millions of US
+dollars at market exchange rates. A positive value is a surplus and a
+negative value a deficit.
 
 ## See also
 
@@ -72,16 +73,16 @@ Other productivity and trade:
 ``` r
 # \donttest{
 op <- options(readoecd.cache_dir = tempdir())
-trade <- try(get_oecd_current_account(c("AUS", "DEU", "USA"), start_year = 2000))
+ca <- try(get_oecd_current_account(c("AUS", "DEU", "USA"), start_year = 2000))
 #> Downloading from OECD API...
-if (!inherits(trade, "try-error")) head(trade)
-#>   country country_name year          series      value
-#> 1     AUS    Australia 2000 CURRENT_ACCOUNT -16028.220
-#> 2     AUS    Australia 2001 CURRENT_ACCOUNT  -8639.672
-#> 3     AUS    Australia 2002 CURRENT_ACCOUNT -16207.060
-#> 4     AUS    Australia 2003 CURRENT_ACCOUNT -28784.950
-#> 5     AUS    Australia 2004 CURRENT_ACCOUNT -41381.860
-#> 6     AUS    Australia 2005 CURRENT_ACCOUNT -43573.640
+if (!inherits(ca, "try-error")) head(ca)
+#>   country country_name year          series     value
+#> 1     AUS    Australia 2000 CURRENT_ACCOUNT -16903.97
+#> 2     AUS    Australia 2001 CURRENT_ACCOUNT  -9367.18
+#> 3     AUS    Australia 2002 CURRENT_ACCOUNT -17194.95
+#> 4     AUS    Australia 2003 CURRENT_ACCOUNT -30483.25
+#> 5     AUS    Australia 2004 CURRENT_ACCOUNT -43299.84
+#> 6     AUS    Australia 2005 CURRENT_ACCOUNT -45631.86
 #>                           unit
 #> 1 Millions USD (exchange rate)
 #> 2 Millions USD (exchange rate)

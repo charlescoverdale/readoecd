@@ -1,8 +1,7 @@
 # Get OECD GDP data
 
-Downloads (and caches) annual gross domestic product (GDP) at current
-prices for OECD member countries from the OECD National Accounts
-database.
+Downloads (and caches) annual gross domestic product (GDP) for OECD
+member countries from the OECD National Accounts database.
 
 ## Usage
 
@@ -15,9 +14,10 @@ get_oecd_gdp(countries = "all", start_year = 1990, refresh = FALSE)
 - countries:
 
   Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for
-  all 38 OECD members. Defaults to `"all"`. Run
+  every OECD member. Defaults to `"all"`. Run
   [`list_oecd_countries()`](https://charlescoverdale.github.io/readoecd/reference/list_oecd_countries.md)
-  to see available codes.
+  to see the codes. If the OECD has nothing for a country, the function
+  says so and returns the rest.
 
 - start_year:
 
@@ -25,12 +25,12 @@ get_oecd_gdp(countries = "all", start_year = 1990, refresh = FALSE)
 
 - refresh:
 
-  Logical. If `TRUE`, re-download even if a cached copy exists. Defaults
-  to `FALSE`.
+  Logical. If `TRUE`, download again even if a cached copy exists.
+  Defaults to `FALSE`.
 
 ## Value
 
-A data frame with columns:
+A data frame with one row per country and year, and columns:
 
 - country:
 
@@ -38,7 +38,7 @@ A data frame with columns:
 
 - country_name:
 
-  English country name (character)
+  English country name, as the OECD writes it (character)
 
 - year:
 
@@ -50,17 +50,17 @@ A data frame with columns:
 
 - value:
 
-  GDP value at current prices (numeric)
+  GDP in millions of US dollars (numeric)
 
 - unit:
 
-  Unit of measurement (character)
+  `"Millions USD PPP, current prices"` (character)
 
 ## Details
 
-GDP is measured using the expenditure approach (Table 1 of the OECD Main
-National Accounts), valued at current prices in US dollars converted
-using purchasing power parities (PPPs) where available.
+GDP is at current prices and converted to US dollars with purchasing
+power parities (PPPs), so countries can be compared in any one year. It
+includes inflation, so it is not a measure of real growth.
 
 ## See also
 
@@ -75,16 +75,15 @@ Other economic indicators:
 op <- options(readoecd.cache_dir = tempdir())
 gdp <- try(get_oecd_gdp(c("AUS", "GBR", "USA"), start_year = 2010))
 #> Downloading from OECD API...
-
 if (!inherits(gdp, "try-error")) {
-  # Largest OECD economies
+  # The latest year, largest first
   latest <- gdp[gdp$year == max(gdp$year), ]
-  head(latest[order(-latest$value), c("country_name", "value")], 10)
+  latest[order(-latest$value), c("country_name", "year", "value")]
 }
-#>      country_name    value
-#> 27  United States 30861292
-#> 40 United Kingdom  4496301
-#> 39      Australia  2100512
+#>      country_name year    value
+#> 48  United States 2025 30861292
+#> 32 United Kingdom 2025  4496301
+#> 16      Australia 2025  2100512
 options(op)
 # }
 ```

@@ -19,6 +19,9 @@ Invisibly returns the number of files deleted.
 Cached files are used for 7 days and then downloaded again; set
 `options(readoecd.cache_ttl = )` to a number of hours to change this.
 
+In a folder set with `options(readoecd.cache_dir = )`, only files that
+readoecd downloaded are deleted. Anything else there is left alone.
+
 ## See also
 
 Other utilities:
@@ -29,11 +32,9 @@ Other utilities:
 
 ``` r
 # \donttest{
-op <- options(readoecd.cache_dir = tempdir())
+op <- options(readoecd.cache_dir = file.path(tempdir(), "readoecd"))
 clear_oecd_cache()
-#> Warning: cannot remove file '/tmp/Rtmpah47lT/bslib-212b6d9daf40e18d5f9f1b3279be9899', reason 'Directory not empty'
-#> Warning: cannot remove file '/tmp/Rtmpah47lT/downlit', reason 'Directory not empty'
-#> Cleared 2 cached files.
+#> Cache directory does not exist -- nothing to clear.
 options(op)
 # }
 ```

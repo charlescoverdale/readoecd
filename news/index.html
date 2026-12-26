@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">readoecd</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.5.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,33 @@
       <small>Source: <a href="https://github.com/charlescoverdale/readoecd/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="readoecd-development-version">readoecd (development version)<a class="anchor" aria-label="anchor" href="#readoecd-development-version"></a></h2>
+<div class="section level3">
+<h3 id="results-that-change-development-version">Results that change<a class="anchor" aria-label="anchor" href="#results-that-change-development-version"></a></h3>
+<ul><li><p><code><a href="../reference/get_oecd_education.html">get_oecd_education()</a></code> returned about 100 rows for each country and year, all labelled the same: public, private, total, by level and by type of spending. It now returns one figure, spending on primary to tertiary institutions from all sources, from the current edition of Education at a Glance. The table it read before stops at 2020.</p></li>
+<li><p><code><a href="../reference/get_oecd_tax.html">get_oecd_tax()</a></code> and <code><a href="../reference/get_oecd_current_account.html">get_oecd_current_account()</a></code> read editions that the OECD no longer updates. Tax revenue stopped at 2022, and older years have been revised since: Norway in 2022 is 41.9% of GDP, not 44.3%. Both now read the current edition.</p></li>
+<li><p><code><a href="../reference/get_oecd_cpi.html">get_oecd_cpi()</a></code> had nothing recent for Japan (after 2020), Chile, Costa Rica or Mexico, which now report in a second OECD table. It reads both.</p></li>
+<li><p><code><a href="../reference/get_oecd_inequality.html">get_oecd_inequality()</a></code> returned two values for some years in which a country changed its method. It now returns the current one.</p></li>
+<li><p><code><a href="../reference/get_oecd_productivity.html">get_oecd_productivity()</a></code> is in prices of 2020, not current prices as the help said. The values are unchanged. <code>unit</code> now says <code>"USD PPP per hour, 2020 prices"</code> instead of <code>"USD_PPP_H"</code>.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li><p>Naming 29 or more countries failed after the download, because the cache file’s name was too long.</p></li>
+<li><p>A country with no data gave an error about the OECD having moved the table. You now get a warning that names the country, with the data for the others. With <code>"all"</code> it is a message.</p></li>
+<li><p><code><a href="../reference/get_oecd_productivity.html">get_oecd_productivity()</a></code> and <code><a href="../reference/get_oecd_health.html">get_oecd_health()</a></code> downloaded the whole table to keep a small part of it: 1.6 million rows for productivity. Every function now asks for its own series only, and takes a second or two.</p></li>
+<li><p>An empty <code>countries</code> returned every member. It is now an error, and so is a <code>start_year</code> that is not a year.</p></li>
+<li><p>If the OECD ever sends more than one figure for a country and year, the function stops and says so. It used to return them all.</p></li>
+<li><p>When the OECD refuses a request, the error gives its reason. If the OECD asks for a long wait, the function says so at once and does not sleep through it. This needs httr2 1.2.2.</p></li>
+<li><p>An interrupted download no longer leaves a damaged file in the cache, and a cache folder that cannot be written gives a warning and still returns the data.</p></li>
+<li><p><code><a href="../reference/clear_oecd_cache.html">clear_oecd_cache()</a></code> deletes only files that readoecd downloaded. If you had pointed <code>options(readoecd.cache_dir = )</code> at a folder that held your own work, it deleted every file in it. The default cache folder was never affected.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
+<ul><li><p>The help pages say what each figure covers. <code><a href="../reference/get_oecd_cpi.html">get_oecd_cpi()</a></code> returns each country’s own index, not a harmonised one, as the help used to claim.</p></li>
+<li><p>The README is built by running its code. Tests compare every series with figures from national statistics offices.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.5" id="readoecd-035">readoecd 0.3.5<a class="anchor" aria-label="anchor" href="#readoecd-035"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
 <div class="section level3">

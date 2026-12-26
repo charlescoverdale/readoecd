@@ -1,5 +1,82 @@
 # Changelog
 
+## readoecd (development version)
+
+### Results that change
+
+- [`get_oecd_education()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_education.md)
+  returned about 100 rows for each country and year, all labelled the
+  same: public, private, total, by level and by type of spending. It now
+  returns one figure, spending on primary to tertiary institutions from
+  all sources, from the current edition of Education at a Glance. The
+  table it read before stops at 2020.
+
+- [`get_oecd_tax()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_tax.md)
+  and
+  [`get_oecd_current_account()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_current_account.md)
+  read editions that the OECD no longer updates. Tax revenue stopped at
+  2022, and older years have been revised since: Norway in 2022 is 41.9%
+  of GDP, not 44.3%. Both now read the current edition.
+
+- [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md)
+  had nothing recent for Japan (after 2020), Chile, Costa Rica or
+  Mexico, which now report in a second OECD table. It reads both.
+
+- [`get_oecd_inequality()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_inequality.md)
+  returned two values for some years in which a country changed its
+  method. It now returns the current one.
+
+- [`get_oecd_productivity()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_productivity.md)
+  is in prices of 2020, not current prices as the help said. The values
+  are unchanged. `unit` now says `"USD PPP per hour, 2020 prices"`
+  instead of `"USD_PPP_H"`.
+
+### Bug fixes
+
+- Naming 29 or more countries failed after the download, because the
+  cache file’s name was too long.
+
+- A country with no data gave an error about the OECD having moved the
+  table. You now get a warning that names the country, with the data for
+  the others. With `"all"` it is a message.
+
+- [`get_oecd_productivity()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_productivity.md)
+  and
+  [`get_oecd_health()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_health.md)
+  downloaded the whole table to keep a small part of it: 1.6 million
+  rows for productivity. Every function now asks for its own series
+  only, and takes a second or two.
+
+- An empty `countries` returned every member. It is now an error, and so
+  is a `start_year` that is not a year.
+
+- If the OECD ever sends more than one figure for a country and year,
+  the function stops and says so. It used to return them all.
+
+- When the OECD refuses a request, the error gives its reason. If the
+  OECD asks for a long wait, the function says so at once and does not
+  sleep through it. This needs httr2 1.2.2.
+
+- An interrupted download no longer leaves a damaged file in the cache,
+  and a cache folder that cannot be written gives a warning and still
+  returns the data.
+
+- [`clear_oecd_cache()`](https://charlescoverdale.github.io/readoecd/reference/clear_oecd_cache.md)
+  deletes only files that readoecd downloaded. If you had pointed
+  `options(readoecd.cache_dir = )` at a folder that held your own work,
+  it deleted every file in it. The default cache folder was never
+  affected.
+
+### Other changes
+
+- The help pages say what each figure covers.
+  [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md)
+  returns each country’s own index, not a harmonised one, as the help
+  used to claim.
+
+- The README is built by running its code. Tests compare every series
+  with figures from national statistics offices.
+
 ## readoecd 0.3.5
 
 CRAN release: 2026-11-01

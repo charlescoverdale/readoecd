@@ -33,7 +33,7 @@ Download OECD productivity and trade datasets
 - [`get_oecd_productivity()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_productivity.md)
   : Get OECD productivity data
 - [`get_oecd_current_account()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_current_account.md)
-  : Get OECD trade (balance of payments) data
+  : Get OECD current account data
 
 ## Utilities
 
