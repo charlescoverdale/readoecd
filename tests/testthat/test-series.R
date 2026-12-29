@@ -117,6 +117,29 @@ test_that("countries that stop early, and estimates, are pointed out", {
   expect_true(all(c("break", NA) %in% x$status))
 })
 
+test_that("every mark of the OECD's shows in `status`, also one that is new", {
+  text <- strsplit(text_of(fixture("gdp")), "\r\n")[[1L]]
+  row  <- grep(",A,6,", text)[1:2]  # the mark, and then the unit multiplier
+  local_oecd()
+  plain <- quiet(get_oecd_gdp())
+  # F is a forecast, and S a strike or special event
+  text[row[1L]] <- sub(",A,6,", ",F,6,", text[row[1L]])
+  text[row[2L]] <- sub(",A,6,", ",S,6,", text[row[2L]])
+  local_oecd(list(gdp = paste0(paste(text, collapse = "\r\n"), "\r\n")))
+  x <- quiet(get_oecd_gdp())
+  expect_equal(sort(x$status[!x$status %in% plain$status]), c("forecast", "other (S)"))
+  expect_equal(sum(is.na(x$status)), sum(is.na(plain$status)) - 2L)
+  expect_equal(x$value, plain$value)
+})
+
+test_that("months: a country is named if it is more than three months behind", {
+  asked <- list(codes = c("DEU", "GBR"), start = 2026L, named = TRUE)
+  x <- data.frame(country = c("DEU", "GBR"), period = "2026-01", status = "A")
+  local_oecd()
+  expect_no_message(say_missing(x, asked, c(DEU = "2026-11", GBR = "2026-08"), "2026-11"))
+  expect_message(say_missing(x, asked, c(DEU = "2026-11", GBR = "2026-07"), "2026-11"), "stop earlier for United Kingdom \\(2026-07\\)")
+})
+
 test_that("wrong input stops with the name of the argument, before any download", {
   asked <- local_oecd()
   for (bad in list(NULL, character(), NA, NA_character_, 1, "GB", "Australia", "", c("AUS", "all"), list("AUS"))) {

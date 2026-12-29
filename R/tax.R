@@ -24,8 +24,9 @@
 #'   \item{series}{`"TAX_REVENUE"` (character)}
 #'   \item{value}{Tax revenue in per cent of GDP (numeric)}
 #'   \item{unit}{`"% of GDP"` (character)}
-#'   \item{status}{`NA`, or the OECD's mark on the figure: `"estimated"`, `"provisional"`,
-#'     `"break"` or `"low reliability"` (character)}
+#'   \item{status}{`NA` for an ordinary figure, or the OECD's mark: `"estimated"`,
+#'     `"provisional"`, `"forecast"`, `"break"` or `"low reliability"`. Any other mark is
+#'     given with the OECD's letter, such as `"other (S)"` (character)}
 #' }
 #' A year with no figure has no row. If a country has none at all, or a gap, or a break
 #' marked by the OECD, a message or warning says so.

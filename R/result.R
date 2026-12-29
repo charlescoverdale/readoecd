@@ -31,11 +31,15 @@ oecd_result <- function(x, asked, series, unit, period = "year") {
     status       = unname(STATUS[x$status]),
     stringsAsFactors = FALSE
   )
+  other <- is.na(out$status) & !x$status %in% c("A", NA)
+  out$status[other] <- paste0("other (", x$status[other], ")")
   names(out)[3L] <- period
   out
 }
 
-# The OECD's marks on a figure, in words. "A" is an ordinary one, and stays NA.
+# The OECD's marks on a figure, in words. "A" is an ordinary one, and stays NA. Its list
+# (CL_OBS_STATUS) has others, such as "S" for strikes and special events. No table here
+# used one in December 2026.
 STATUS <- c(B = "break", E = "estimated", F = "forecast", P = "provisional", U = "low reliability")
 
 # "Japan (2020)", for codes and something to say about each

@@ -4,9 +4,11 @@
 
 * A message names the countries whose figures stop before most others, such as the United
   States, whose inflation has no figure for 2025. Taking the last row of each country
-  would otherwise mix two years without a word.
+  would otherwise mix two years without a word. For monthly unemployment, a country is
+  named if it is more than three months behind.
 * The result has a new last column, `status`, with the OECD's marks: `"estimated"`,
-  `"provisional"`, `"break"` or `"low reliability"`, and `NA` for an ordinary figure.
+  `"provisional"`, `"forecast"`, `"break"` or `"low reliability"`, and `NA` for an ordinary
+  figure. Any other mark comes with the OECD's letter, such as `"other (S)"`.
 * The help of `get_oecd_unemployment()` says that the figures for Chile and Costa Rica are
   averages of three months. It said so for the United Kingdom only.
 
