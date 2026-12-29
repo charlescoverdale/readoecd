@@ -55,6 +55,11 @@ A data frame with one row for each country and year, and columns:
 
   `"% change, year-on-year"` (character)
 
+- status:
+
+  `NA`, or the OECD's mark on the figure: `"estimated"`,
+  `"provisional"`, `"break"` or `"low reliability"` (character)
+
 A year with no figure has no row. If a country has none at all, or a
 gap, or a break marked by the OECD, a message or warning says so.
 
@@ -94,6 +99,8 @@ op <- options(readoecd.cache_dir = tempdir())
 cpi <- try(get_oecd_cpi(c("AUS", "GBR", "USA"), start_year = 2020))
 #> Downloading consumer prices (COICOP 1999) from the OECD.
 #> Downloading consumer prices (COICOP 2018) from the OECD.
+#> Most countries' figures go up to 2025.
+#> They stop earlier for United States (2024).
 if (!inherits(cpi, "try-error")) head(cpi)
 #>   country country_name year        series     value                   unit
 #> 1     AUS    Australia 2020 CPI_INFLATION 0.8469055 % change, year-on-year
@@ -102,6 +109,13 @@ if (!inherits(cpi, "try-error")) head(cpi)
 #> 4     AUS    Australia 2023 CPI_INFLATION 5.5970150 % change, year-on-year
 #> 5     AUS    Australia 2024 CPI_INFLATION 3.1665700 % change, year-on-year
 #> 6     AUS    Australia 2025 CPI_INFLATION 2.8740380 % change, year-on-year
+#>   status
+#> 1   <NA>
+#> 2   <NA>
+#> 3   <NA>
+#> 4   <NA>
+#> 5   <NA>
+#> 6   <NA>
 options(op)
 # }
 ```

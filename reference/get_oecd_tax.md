@@ -55,6 +55,11 @@ A data frame with one row for each country and year, and columns:
 
   `"% of GDP"` (character)
 
+- status:
+
+  `NA`, or the OECD's mark on the figure: `"estimated"`,
+  `"provisional"`, `"break"` or `"low reliability"` (character)
+
 A year with no figure has no row. If a country has none at all, or a
 gap, or a break marked by the OECD, a message or warning says so.
 
@@ -87,19 +92,19 @@ op <- options(readoecd.cache_dir = tempdir())
 tax <- try(get_oecd_tax(c("DNK", "GBR", "USA"), start_year = 2022))
 #> Downloading tax revenue from the OECD.
 if (!inherits(tax, "try-error")) tax
-#>    country   country_name year      series    value     unit
-#> 1      DNK        Denmark 2022 TAX_REVENUE 42.05492 % of GDP
-#> 2      DNK        Denmark 2023 TAX_REVENUE 44.15948 % of GDP
-#> 3      DNK        Denmark 2024 TAX_REVENUE 43.98756 % of GDP
-#> 4      DNK        Denmark 2025 TAX_REVENUE 43.72453 % of GDP
-#> 5      GBR United Kingdom 2022 TAX_REVENUE 34.40900 % of GDP
-#> 6      GBR United Kingdom 2023 TAX_REVENUE 34.41057 % of GDP
-#> 7      GBR United Kingdom 2024 TAX_REVENUE 33.84963 % of GDP
-#> 8      GBR United Kingdom 2025 TAX_REVENUE 34.64657 % of GDP
-#> 9      USA  United States 2022 TAX_REVENUE 28.01106 % of GDP
-#> 10     USA  United States 2023 TAX_REVENUE 25.27149 % of GDP
-#> 11     USA  United States 2024 TAX_REVENUE 25.45362 % of GDP
-#> 12     USA  United States 2025 TAX_REVENUE 26.23355 % of GDP
+#>    country   country_name year      series    value     unit status
+#> 1      DNK        Denmark 2022 TAX_REVENUE 42.05492 % of GDP   <NA>
+#> 2      DNK        Denmark 2023 TAX_REVENUE 44.15948 % of GDP   <NA>
+#> 3      DNK        Denmark 2024 TAX_REVENUE 43.98756 % of GDP   <NA>
+#> 4      DNK        Denmark 2025 TAX_REVENUE 43.72453 % of GDP   <NA>
+#> 5      GBR United Kingdom 2022 TAX_REVENUE 34.40900 % of GDP   <NA>
+#> 6      GBR United Kingdom 2023 TAX_REVENUE 34.41057 % of GDP   <NA>
+#> 7      GBR United Kingdom 2024 TAX_REVENUE 33.84963 % of GDP   <NA>
+#> 8      GBR United Kingdom 2025 TAX_REVENUE 34.64657 % of GDP   <NA>
+#> 9      USA  United States 2022 TAX_REVENUE 28.01106 % of GDP   <NA>
+#> 10     USA  United States 2023 TAX_REVENUE 25.27149 % of GDP   <NA>
+#> 11     USA  United States 2024 TAX_REVENUE 25.45362 % of GDP   <NA>
+#> 12     USA  United States 2025 TAX_REVENUE 26.23355 % of GDP   <NA>
 options(op)
 # }
 ```

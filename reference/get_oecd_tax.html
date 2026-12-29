@@ -83,6 +83,10 @@ from the last 7 days.</p></dd>
 <dt>unit</dt>
 <dd><p><code>"% of GDP"</code> (character)</p></dd>
 
+<dt>status</dt>
+<dd><p><code>NA</code>, or the OECD's mark on the figure: <code>"estimated"</code>, <code>"provisional"</code>,
+<code>"break"</code> or <code>"low reliability"</code> (character)</p></dd>
+
 
 </dl><p>A year with no figure has no row. If a country has none at all, or a gap, or a break
 marked by the OECD, a message or warning says so.</p>
@@ -114,19 +118,19 @@ in July, so 2023 is July 2023 to June 2024. Japan's starts in April.</p>
 <span class="r-in"><span><span class="va">tax</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">get_oecd_tax</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DNK"</span>, <span class="st">"GBR"</span>, <span class="st">"USA"</span><span class="op">)</span>, start_year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading tax revenue from the OECD.</span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="va">tax</span>, <span class="st">"try-error"</span><span class="op">)</span><span class="op">)</span> <span class="va">tax</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    country   country_name year      series    value     unit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      DNK        Denmark 2022 TAX_REVENUE 42.05492 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      DNK        Denmark 2023 TAX_REVENUE 44.15948 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      DNK        Denmark 2024 TAX_REVENUE 43.98756 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      DNK        Denmark 2025 TAX_REVENUE 43.72453 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      GBR United Kingdom 2022 TAX_REVENUE 34.40900 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      GBR United Kingdom 2023 TAX_REVENUE 34.41057 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7      GBR United Kingdom 2024 TAX_REVENUE 33.84963 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8      GBR United Kingdom 2025 TAX_REVENUE 34.64657 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9      USA  United States 2022 TAX_REVENUE 28.01106 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10     USA  United States 2023 TAX_REVENUE 25.27149 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11     USA  United States 2024 TAX_REVENUE 25.45362 % of GDP</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12     USA  United States 2025 TAX_REVENUE 26.23355 % of GDP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    country   country_name year      series    value     unit status</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      DNK        Denmark 2022 TAX_REVENUE 42.05492 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      DNK        Denmark 2023 TAX_REVENUE 44.15948 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      DNK        Denmark 2024 TAX_REVENUE 43.98756 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      DNK        Denmark 2025 TAX_REVENUE 43.72453 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      GBR United Kingdom 2022 TAX_REVENUE 34.40900 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      GBR United Kingdom 2023 TAX_REVENUE 34.41057 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7      GBR United Kingdom 2024 TAX_REVENUE 33.84963 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8      GBR United Kingdom 2025 TAX_REVENUE 34.64657 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9      USA  United States 2022 TAX_REVENUE 28.01106 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10     USA  United States 2023 TAX_REVENUE 25.27149 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11     USA  United States 2024 TAX_REVENUE 25.45362 % of GDP   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12     USA  United States 2025 TAX_REVENUE 26.23355 % of GDP   &lt;NA&gt;</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

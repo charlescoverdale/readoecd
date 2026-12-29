@@ -55,6 +55,11 @@ A data frame with one row for each country and year, and columns:
 
   `"Millions USD PPP, current prices"` (character)
 
+- status:
+
+  `NA`, or the OECD's mark on the figure: `"estimated"`,
+  `"provisional"`, `"break"` or `"low reliability"` (character)
+
 A year with no figure has no row. If a country has none at all, or a
 gap, or a break marked by the OECD, a message or warning says so.
 
@@ -68,7 +73,8 @@ the next includes inflation. For real growth, use a volume series.
 
 Most countries report calendar years. Australia's year starts in July,
 so 2023 is July 2023 to June 2024. New Zealand's starts in April. The
-World Bank files that Australian year under 2024.
+World Bank files that Australian year under 2024, and its figure in
+dollars is not quite the same.
 
 For many countries, figures before 1995 are the OECD's estimates. The
 latest years are often provisional and are revised later.
@@ -95,6 +101,13 @@ if (!inherits(gdp, "try-error")) tail(gdp)
 #> 46     USA United States 2023    GDP 27825886 Millions USD PPP, current prices
 #> 47     USA United States 2024    GDP 29380991 Millions USD PPP, current prices
 #> 48     USA United States 2025    GDP 30861292 Millions USD PPP, current prices
+#>    status
+#> 43   <NA>
+#> 44   <NA>
+#> 45   <NA>
+#> 46   <NA>
+#> 47   <NA>
+#> 48   <NA>
 options(op)
 # }
 ```

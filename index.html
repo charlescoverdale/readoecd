@@ -137,7 +137,7 @@
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="va">ends</span><span class="op">$</span><span class="va">country_name</span>, side <span class="op">=</span> <span class="fl">4</span>, at <span class="op">=</span> <span class="va">ends</span><span class="op">$</span><span class="va">value</span> <span class="op">+</span> <span class="va">gap</span><span class="op">[</span><span class="va">ends</span><span class="op">$</span><span class="va">country</span><span class="op">]</span>, line <span class="op">=</span> <span class="fl">0.3</span>, col <span class="op">=</span> <span class="va">colours</span><span class="op">[</span><span class="va">ends</span><span class="op">$</span><span class="va">country</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Unemployment rate, seasonally adjusted"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-jobs-1.png" alt="Line chart of monthly unemployment rates in Germany, Japan, the United Kingdom and the United States from 2018 to 2023. Only the United States has a large jump, in April 2020"></p>
-<p>Of these four, mainly in the United States. The rate went from 3.5 per cent in February 2020 to 14.8 in April. In Germany, Japan and the United Kingdom, where governments paid firms to keep people on, it rose by 0.6 to 1.2 points that year. Costa Rica, Colombia and Canada, which are not in the chart, had jumps of 8 to 12 points.</p>
+<p>Of these four, mainly in the United States. The rate went from 3.5 per cent in February 2020 to 14.8 in April. In Germany, Japan and the United Kingdom, where governments paid firms to keep people on, it rose by 0.6 to 1.2 points that year. Costa Rica, Colombia and Canada, which are not in the chart, had jumps of 8 to 12 points. (The figures for the United Kingdom and Costa Rica are averages of three months, which makes a jump smaller.)</p>
 </div>
 <div class="section level3">
 <h3 id="id_2-who-had-the-most-inflation">2. Who had the most inflation?<a class="anchor" aria-label="anchor" href="#id_2-who-had-the-most-inflation"></a>
@@ -281,11 +281,13 @@
 <li>
 <strong>Inflation is national.</strong> Each country decides what goes into its index. For the UK the OECD uses CPIH, not the headline CPI</li>
 <li>
-<strong>Financial years.</strong> GDP and tax for Australia are for the year from July. New Zealand’s GDP is for the year from April, and its tax for the year from July. Japan’s tax is for the year from April. The World Bank files the same Australian GDP one year later, so check before you mix the two</li>
+<strong>Financial years.</strong> GDP and tax for Australia are for the year from July. New Zealand’s GDP is for the year from April, and its tax for the year from July. Japan’s tax is for the year from April. The World Bank files that Australian year under the next one, and its figure in dollars is not quite the same, so check before you mix the two</li>
 <li>
-<strong>A figure the OECD does not have</strong> is a row that is not there. The function names the countries, gaps and breaks it finds. The United States has no unemployment rate for October 2025, when a government shutdown stopped the survey, and no inflation rate for 2025. The US statistics office puts that year’s at 2.6 per cent, from the other eleven months</li>
+<strong>A figure the OECD does not have</strong> is a row that is not there. The function names the countries that have none or that stop early, and the gaps and breaks it finds. The United States has no unemployment rate for October 2025, when a government shutdown stopped the survey, and no inflation rate for 2025. The US statistics office puts that year’s at 2.6 per cent, from the other eleven months</li>
 <li>
-<strong>Unemployment</strong> has no figures for New Zealand and Switzerland</li>
+<strong>Estimates.</strong> The column <code>status</code> says which figures the OECD marks as estimated or provisional</li>
+<li>
+<strong>Unemployment</strong> has no figures for New Zealand and Switzerland. Those for the United Kingdom, Chile and Costa Rica are averages of three months</li>
 <li>
 <strong>Figures change.</strong> The latest years are often provisional. Tax revenue gets a new edition late each year, which revises earlier years as well</li>
 <li>

@@ -56,6 +56,11 @@ A data frame with one row for each country and month, and columns:
 
   `"% of labour force"` (character)
 
+- status:
+
+  `NA`, or the OECD's mark on the figure: `"estimated"`,
+  `"provisional"`, `"break"` or `"low reliability"` (character)
+
 A month with no figure has no row. If a country has none at all, or a
 gap, or a break marked by the OECD, a message or warning says so.
 
@@ -68,9 +73,10 @@ but takes them from national sources and Eurostat, whose ages differ a
 little: 16 and over in the United Kingdom and the United States, and 15
 to 74 in the European Union.
 
-The figure for the United Kingdom is an average of three months, shown
-under the middle one. Before 1993 it differs from the series of the
-Office for National Statistics, by up to 1.2 points in 1984.
+The figures for the United Kingdom, Chile and Costa Rica are averages of
+three months, shown under the middle one, so they move more slowly than
+the others. Before 1993 it differs from the series of the Office for
+National Statistics, by up to 1.2 points in 1984.
 
 New Zealand and Switzerland are not in the OECD's monthly table. The
 United States has no figure for October 2025, when the government

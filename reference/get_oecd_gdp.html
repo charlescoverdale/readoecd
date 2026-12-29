@@ -83,6 +83,10 @@ from the last 7 days.</p></dd>
 <dt>unit</dt>
 <dd><p><code>"Millions USD PPP, current prices"</code> (character)</p></dd>
 
+<dt>status</dt>
+<dd><p><code>NA</code>, or the OECD's mark on the figure: <code>"estimated"</code>, <code>"provisional"</code>,
+<code>"break"</code> or <code>"low reliability"</code> (character)</p></dd>
+
 
 </dl><p>A year with no figure has no row. If a country has none at all, or a gap, or a break
 marked by the OECD, a message or warning says so.</p>
@@ -98,7 +102,7 @@ so growth from one year to the next includes inflation. For real growth, use a
 volume series.</p>
 <p>Most countries report calendar years. Australia's year starts in July, so 2023 is
 July 2023 to June 2024. New Zealand's starts in April. The World Bank files that
-Australian year under 2024.</p>
+Australian year under 2024, and its figure in dollars is not quite the same.</p>
 <p>For many countries, figures before 1995 are the OECD's estimates. The latest years
 are often provisional and are revised later.</p>
     </div>
@@ -124,6 +128,13 @@ are often provisional and are revised later.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 46     USA United States 2023    GDP 27825886 Millions USD PPP, current prices</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 47     USA United States 2024    GDP 29380991 Millions USD PPP, current prices</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 48     USA United States 2025    GDP 30861292 Millions USD PPP, current prices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    status</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48   &lt;NA&gt;</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
