@@ -20,40 +20,22 @@ MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/
 Download GDP, inflation, unemployment and tax revenue for the 38
 countries of the OECD into R.
 
-## The OECD makes countries comparable. Getting at the numbers is the hard part.
+## About the data
 
-The Organisation for Economic Co-operation and Development (OECD) is a
-club of 38 mostly rich countries, based in Paris. Its members use it to
-compare notes on policy. To do that it needs numbers that can be
-compared, which is more than any one national statistics office can
-offer: one definition of unemployment, GDP in dollars that allow for
-differences in prices, social security counted as a tax in every
-country. When you read that Danes pay more tax than Americans, the
-figure often comes from here.
+The Organisation for Economic Co-operation and Development (OECD)
+collects statistics from its 38 member countries and puts them on a
+common basis, so that they can be compared. In 2024 it moved them all to
+a new data service, which has 1,576 tables. To get one series you need
+the name of the table and a code for each of its dimensions. Annual GDP
+has twelve.
 
-In 2024 the OECD replaced its data service with a new one. Everything is
-in it, and that is the trouble. To find out how large Denmark’s economy
-is, you have to get past this:
+`readoecd` has a function for each of four series that people often
+need. Give it the countries and years, and it returns one row for each
+country and period. It asks for the current version of the table, and
+checks that the reply is the right series. It tells you if a country is
+missing, or if its figures have a gap or a break.
 
-- **There are 1,576 tables.** The one with annual GDP is called
-  `DSD_NAMAIN10@DF_TABLE1`
-- **Each table has its own codes.** For GDP you pick one for each of
-  twelve dimensions. Leave them open, and Denmark’s GDP for 2024 comes
-  back 29 times, in five units
-- **Old versions stay online.** Version 1.0 of the tax table still
-  answers. It stops at 2022, and says that Norway’s taxes were 44.3 per
-  cent of GDP that year. The current version says 41.9
-- **Countries move.** Inflation for Japan stops in 2020 in one table and
-  carries on in another
-- **A year is not always a year.** Australia’s GDP for 2023 covers July
-  2023 to June 2024
-- **Downloads are rationed,** to about 60 an hour from one connection
-
-`readoecd` does this work for four series that people often need. It
-asks for the current version of the table, checks that the reply is the
-series it asked for, and returns one row for each country and period. If
-a country is missing, or its figures have a gap or a break, it tells
-you.
+The OECD allows about 60 downloads an hour from one connection.
 
 ## How is this different from what already exists?
 
@@ -118,23 +100,12 @@ library(readoecd)
 jobs <- get_oecd_unemployment(c("DEU", "GBR", "JPN", "USA"), start_year = 2018)
 jobs <- jobs[jobs$period < "2024", ]
 jobs$date <- as.Date(paste0(jobs$period, "-01"))
-
-colours <- c(DEU = "#c0504d", GBR = "#4f7942", JPN = "#7f6084", USA = "#1f4e79")
-par(mar = c(2.5, 4, 2.5, 7), las = 1, bty = "l")
-plot(range(jobs$date), c(0, 16), type = "n", xaxs = "i", yaxs = "i", xaxt = "n",
-     xlab = "", ylab = "Per cent of the labour force")
-axis.Date(1, at = as.Date(paste0(2018:2023, "-01-01")), format = "%Y")
-for (code in names(colours)) {
-  one <- jobs[jobs$country == code, ]
-  lines(one$date, one$value, lwd = 2, col = colours[code])
-}
-ends <- jobs[jobs$period == "2023-12", ]
-gap <- c(DEU = -0.4, GBR = 0.9, JPN = -0.8, USA = 0.1)  # so that the names don't touch
-mtext(ends$country_name, side = 4, at = ends$value + gap[ends$country], line = 0.3, col = colours[ends$country])
-title("Unemployment rate, seasonally adjusted", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-jobs-1.png" alt="Line chart of monthly unemployment rates in Germany, Japan, the United Kingdom and the United States from 2018 to 2023. Only the United States has a large jump, in April 2020"  />
+
+<sub>The code for the charts on this page is in
+[README.Rmd](https://github.com/charlescoverdale/readoecd/blob/main/README.Rmd).</sub>
 
 Of these four, mainly in the United States. The rate went from 3.5 per
 cent in February 2020 to 14.8 in April. In Germany, Japan and the United
@@ -179,13 +150,6 @@ tax <- get_oecd_tax(start_year = 2024)
 tax <- tax[!duplicated(tax$country, fromLast = TRUE), ]
 tax <- tax[order(tax$value), ]
 average <- mean(tax$value)
-
-par(mar = c(4, 9, 3.5, 1), las = 1)
-bars <- barplot(tax$value, names.arg = tax$country_name, horiz = TRUE, border = NA, xlim = c(0, 50), yaxs = "i",
-                col = ifelse(tax$country == "GBR", "#c0504d", "#1f4e79"), cex.names = 0.75, xlab = "Per cent of GDP")
-abline(v = average, lty = 2)
-mtext(paste("Average", round(average, 1)), side = 3, at = average, cex = 0.8)
-title("Tax revenue, 2025 or latest year", adj = 0, font.main = 1, line = 2)
 ```
 
 <img src="man/figures/README-taxes-1.png" alt="Bar chart of tax revenue as a share of GDP in the 38 OECD countries, from France at the top to Mexico at the bottom, with a line at the average"  />
