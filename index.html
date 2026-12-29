@@ -72,16 +72,16 @@
 <span></span>
 <span><span class="co"># With readoecd</span></span>
 <span><span class="va">gdp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_oecd_gdp.html">get_oecd_gdp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DNK"</span>, <span class="st">"GBR"</span>, <span class="st">"USA"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Other packages on CRAN can read any OECD table. For anything beyond the four series here, use one of these:</p>
+<p>Other packages can read any OECD table:</p>
 <ul>
 <li>
 <a href="https://CRAN.R-project.org/package=OECDdata" class="external-link">OECDdata</a> by Alek Rutkowski is new (October 2026). It searches the catalogue, lists the codes of a table and downloads it</li>
 <li>
 <a href="https://CRAN.R-project.org/package=rsdmx" class="external-link">rsdmx</a> by Emmanuel Blondel reads the OECD, Eurostat, the ECB and many others. You give it the address</li>
 <li>
-<a href="https://CRAN.R-project.org/package=OECD" class="external-link">OECD</a> by Eric Persson was written for the old service. The OECD now passes the CRAN version’s requests to the new service without the filter: on 28 December 2026, asking for Australia’s GDP returned every country, and much more than GDP. The version on <a href="https://github.com/expersso/OECD" class="external-link">GitHub</a> uses the new service</li>
+<a href="https://CRAN.R-project.org/package=OECD" class="external-link">OECD</a> by Eric Persson has been around the longest. Use the version on <a href="https://github.com/expersso/OECD" class="external-link">GitHub</a>, which works with the OECD’s new service</li>
 </ul>
-<p>With all three, choosing the table and the codes is up to you.</p>
+<p>We built <code>readoecd</code> for the four series that people need most often: GDP, inflation, unemployment and tax revenue. You give it the countries and the years, and it finds the table and the codes for you.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
