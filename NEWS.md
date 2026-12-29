@@ -1,67 +1,103 @@
 # readoecd (development version)
 
+## Cut to six functions
+
+The package had 13 functions. It now does one thing: it downloads GDP, inflation,
+unemployment and tax revenue for the OECD's 38 members. Fewer functions can be
+checked more thoroughly.
+
+| Removed | Use instead |
+|---|---|
+| `get_oecd_deficit()` | Table `OECD.SDD.NAD,DSD_NAAG@DF_NAAG`, key `A.GBR.B9S13.PT_B1GQ.` |
+| `get_oecd_current_account()` | Table `OECD.SDD.TPS,DSD_BOP@DF_BOP`, key `GBR.WXD.CA.B.T.A.USD_EXC.N` |
+| `get_oecd_productivity()` | Table `OECD.SDD.TPS,DSD_PDB@DF_PDB`, key `GBR.A.GDPHRS._T.USD_PPP_H.LR.N..PPP` |
+| `get_oecd_health()` | Table `OECD.ELS.HD,DSD_SHA@DF_SHA`, key `GBR.A.EXP_HEALTH.PT_B1GQ._T.._T.._T...` |
+| `get_oecd_education()` | Table `OECD.EDU.IMEP,DSD_EAG_UOE_FIN@DF_UOE_FIN_INDIC_SOURCE_NATURE`, key `GBR.EXP.ISCED11_1T8._T.INST_EDU.DIR_EXP._Z.PT_B1GQ.` |
+| `get_oecd_inequality()` | Table `OECD.WISE.INE,DSD_WISE_IDD@DF_IDD`, key `GBR.A.INC_DISP_GINI..0_TO_1._T.METH2012..` |
+| `check_oecd_api()` | Nothing: every function says so if the OECD cannot be reached |
+
+To get one of these series, put its table and key in this address. Join countries with
+a plus sign, as in `GBR+USA`. Each was tried for the United Kingdom in December 2026,
+and gives one figure a year.
+
+```r
+table <- "OECD.SDD.NAD,DSD_NAAG@DF_NAAG"
+key <- "A.GBR.B9S13.PT_B1GQ."
+x <- read.csv(paste0("https://sdmx.oecd.org/public/rest/data/", table, ",/", key, "?format=csvfile"))
+```
+
+The OECDdata and rsdmx packages, and the
+[OECD Data Explorer](https://data-explorer.oecd.org), have every other table.
+
+## If you used a removed function
+
+These faults are in version 0.3.5:
+
+* `get_oecd_education()` returned about 100 rows for each country and year, all
+  labelled the same: public, private, total, by level and by type of spending. The
+  table it read stops at 2020.
+* `get_oecd_current_account()` read a version of the table that the OECD no longer
+  updates. Australia in 2022 had a surplus of USD 4,329m there, and has a deficit of
+  USD 1,410m in the current one.
+* `get_oecd_inequality()` returned two values for nine cases in which a country
+  changed its method, such as France in 2020.
+* `get_oecd_productivity()` is in prices of 2020, not current prices as the help said.
+* `get_oecd_productivity()` and `get_oecd_health()` downloaded the whole table to keep
+  a small part of it: 1.6 million rows for productivity.
+
 ## Results that change
 
-* `get_oecd_education()` returned about 100 rows for each country and year,
-  all labelled the same: public, private, total, by level and by type of
-  spending. It now returns one figure, spending on primary to tertiary
-  institutions from all sources, from the current edition of Education at a
-  Glance. The table it read before stops at 2020.
+* `get_oecd_tax()` read a version of the table that the OECD no longer updates. It
+  stopped at 2022, and older years have been revised since: Norway in 2022 is 41.9% of
+  GDP, not 44.3%. It now reads the current version, which goes to 2025.
 
-* `get_oecd_tax()` and `get_oecd_current_account()` read editions that the
-  OECD no longer updates. Tax revenue stopped at 2022, and older years
-  have been revised since: Norway in 2022 is 41.9% of GDP, not 44.3%. Both now
-  read the current edition.
+* `get_oecd_cpi()` had nothing recent for Japan (after 2020), Costa Rica (2021), Chile
+  or Mexico (2023), which now report in a second OECD table. It reads both.
 
-* `get_oecd_cpi()` had nothing recent for Japan (after 2020), Chile, Costa
-  Rica or Mexico, which now report in a second OECD table. It reads both.
+* Two names in `country_name` and `list_oecd_countries()` are now as the OECD writes
+  them: "Czechia" and "Türkiye".
 
-* `get_oecd_inequality()` returned two values for some years in which a
-  country changed its method. It now returns the current one.
+* If the OECD has no figures for a country you named, you get a warning that names it,
+  with the data for the others. It was an error about the OECD having moved the table.
+  If nothing is left, the result is a data frame with no rows and the usual columns.
 
-* `get_oecd_productivity()` is in prices of 2020, not current prices as the
-  help said. The values are unchanged. `unit` now says
-  `"USD PPP per hour, 2020 prices"` instead of `"USD_PPP_H"`.
+## One download for each series
+
+* The first call downloads a series for every country and year, and saves it for 7
+  days. Asking for other countries or years needs no download. Every combination of
+  countries and years was a request of its own, and the OECD allows about 60 an hour.
+
+* When you reach that limit, the error says so, and how long to wait.
+
+* When the OECD cannot be reached, you get the last saved copy, with a warning that
+  gives its date.
+
+* Each reply is checked. If the OECD changes a table, renames a code or sends more than
+  one figure for a country and year, the function stops and says what changed.
+
+* You are told when a country's latest figure is old, when there is a gap, and where
+  the OECD marks a break in the series.
 
 ## Bug fixes
 
-* Naming 29 or more countries failed after the download, because the cache
-  file's name was too long.
-
-* A country with no data gave an error about the OECD having moved the table.
-  You now get a warning that names the country, with the data for the others.
-  With `"all"` it is a message.
-
-* `get_oecd_productivity()` and `get_oecd_health()` downloaded the whole table
-  to keep a small part of it: 1.6 million rows for productivity. Every function
-  now asks for its own series only, and takes a second or two.
+* Naming 29 or more countries failed after the download, because the name of the saved
+  file was too long.
 
 * An empty `countries` returned every member. It is now an error, and so is a
   `start_year` that is not a year.
 
-* If the OECD ever sends more than one figure for a country and year, the
-  function stops and says so. It used to return them all.
+* An interrupted download no longer leaves a damaged file behind, and a folder that
+  cannot be written gives a warning and still returns the data.
 
-* When the OECD refuses a request, the error gives its reason. If the OECD
-  asks for a long wait, the function says so at once and does not sleep
-  through it. This needs httr2 1.2.2.
+* `clear_oecd_cache()` deletes only files that this package saved. If you had pointed
+  `options(readoecd.cache_dir = )` at a folder that held your own work, it deleted
+  every file in it. The default folder was never affected.
 
-* An interrupted download no longer leaves a damaged file in the cache, and a
-  cache folder that cannot be written gives a warning and still returns the
-  data.
+* The help pages say what each figure covers. `get_oecd_cpi()` returns each country's
+  own index, not a harmonised one, as the help claimed. GDP for Australia and New
+  Zealand is for financial years.
 
-* `clear_oecd_cache()` deletes only files that readoecd downloaded. If you
-  had pointed `options(readoecd.cache_dir = )` at a folder that held your
-  own work, it deleted every file in it. The default cache folder was never
-  affected.
-
-## Other changes
-
-* The help pages say what each figure covers. `get_oecd_cpi()` returns each
-  country's own index, not a harmonised one, as the help used to claim.
-
-* The README is built by running its code. Tests compare every series with
-  figures from national statistics offices.
+It now needs rlang, which the error messages used before without saying so.
 
 # readoecd 0.3.5
 

@@ -12,5 +12,4 @@
 ^.*\.Rcheck$
 ^.*\.tar\.gz$
 ^\.[^/]+$
-^data-raw$
 ^README\.Rmd$

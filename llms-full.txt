@@ -1,6 +1,6 @@
 # readoecd: full API reference
 
-> Provides clean, tidy access to key economic indicators published by the 'Organisation for Economic Co-operation and Development' ('OECD'), covering GDP, CPI inflation, unemployment, tax revenue, government deficit, health expenditure, education expenditure, income inequality, labour productivity, and current account balance across all 38 'OECD' member countries.
+> Downloads four series that the 'Organisation for Economic Co-operation and Development' ('OECD') publishes for its 38 member countries, and returns each as a data frame with one row for each country and period: gross domestic product, consumer price inflation, the monthly unemployment rate, and tax revenue as a share of gross domestic product.
 
 - Version: 0.3.5.9000
 - Install: `install.packages("readoecd")`
@@ -13,35 +13,11 @@ function with its signature, arguments, return value, and example.
 
 ---
 
-## `check_oecd_api()`
-
-**Check OECD API connectivity**
-
-Tests the OECD API by making a small live request. Useful for diagnosing connectivity issues or confirming the API is responding normally.
-
-**Usage**
-
-```r
-check_oecd_api()
-```
-
-**Returns**
-
-Invisibly returns `TRUE` if the API is reachable, otherwise throws an error.
-
-**Example**
-
-```r
-check_oecd_api()
-```
-
----
-
 ## `clear_oecd_cache()`
 
-**Clear the readoecd local cache**
+**Delete saved files**
 
-Deletes all files cached by `readoecd` on your local machine. After clearing, the next call to any get_oecd_*() function will re-download from the OECD API.
+The tables that this package downloads are saved in `tools::R_user_dir("readoecd", "cache")` and used for 7 days. This deletes them, so the next call downloads the table again.
 
 **Usage**
 
@@ -51,7 +27,7 @@ clear_oecd_cache()
 
 **Returns**
 
-Invisibly returns the number of files deleted.
+The number of files deleted, invisibly.
 
 **Example**
 
@@ -65,9 +41,9 @@ options(op)
 
 ## `get_oecd_cpi()`
 
-**Get OECD CPI inflation data**
+**Consumer price inflation**
 
-Downloads (and caches) annual consumer price inflation for OECD member countries from the OECD Prices database.
+Annual inflation in OECD countries: the change in the average consumer price index (CPI) on the year before, for all items.
 
 **Usage**
 
@@ -77,147 +53,29 @@ get_oecd_cpi(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Arguments**
 
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `1990`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+- `countries`: Three-letter codes of OECD members, such as `c("AUS", "GBR")`, or `"all"`. `list_oecd_countries()` gives the codes.
+- `start_year`: The first year to return.
+- `refresh`: `TRUE` downloads the figures again, even if there is a saved copy from the last 7 days.
 
 **Returns**
 
-A data frame with one row per country and year, and columns:
+A data frame with one row for each country and year, and columns:
 
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
+- `country`: Country code, ISO 3166-1 alpha-3 (character)
+- `country_name`: Country name in English (character)
 - `year`: Calendar year (integer)
 - `series`: `"CPI_INFLATION"` (character)
-- `value`: Annual CPI inflation rate (numeric)
+- `value`: Change on the year before, in per cent (numeric)
 - `unit`: `"% change, year-on-year"` (character)
 
+A year with no figure has no row. If a country has none at all, or a gap, or a break marked by the OECD, a message or warning says so.
+
 **Example**
 
 ```r
 op <- options(readoecd.cache_dir = tempdir())
-cpi <- try(get_oecd_cpi(c("AUS", "GBR", "USA"), start_year = 2000))
+cpi <- try(get_oecd_cpi(c("AUS", "GBR", "USA"), start_year = 2020))
 if (!inherits(cpi, "try-error")) head(cpi)
-options(op)
-```
-
----
-
-## `get_oecd_current_account()`
-
-**Get OECD current account data**
-
-Downloads (and caches) the annual current account balance of OECD member countries from the OECD Balance of Payments database.
-
-**Usage**
-
-```r
-get_oecd_current_account(countries = "all", start_year = 1990, refresh = FALSE)
-```
-
-**Arguments**
-
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `1990`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
-
-**Returns**
-
-A data frame with one row per country and year, and columns:
-
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
-- `year`: Calendar year (integer)
-- `series`: `"CURRENT_ACCOUNT"` (character)
-- `value`: Current account balance in millions of US dollars (numeric)
-- `unit`: `"Millions USD (exchange rate)"` (character)
-
-**Example**
-
-```r
-op <- options(readoecd.cache_dir = tempdir())
-ca <- try(get_oecd_current_account(c("AUS", "DEU", "USA"), start_year = 2000))
-if (!inherits(ca, "try-error")) head(ca)
-options(op)
-```
-
----
-
-## `get_oecd_deficit()`
-
-**Get OECD government deficit data**
-
-Downloads (and caches) general government net lending or borrowing as a share of GDP for OECD member countries from the OECD National Accounts database.
-
-**Usage**
-
-```r
-get_oecd_deficit(countries = "all", start_year = 1990, refresh = FALSE)
-```
-
-**Arguments**
-
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `1990`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
-
-**Returns**
-
-A data frame with one row per country and year, and columns:
-
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
-- `year`: Calendar year (integer)
-- `series`: `"GOVT_NET_LENDING"` (character)
-- `value`: Net lending as a share of GDP. Positive is a surplus, negative a deficit (numeric)
-- `unit`: `"% of GDP"` (character)
-
-**Example**
-
-```r
-op <- options(readoecd.cache_dir = tempdir())
-deficit <- try(get_oecd_deficit(c("AUS", "GBR", "USA"), start_year = 2000))
-if (!inherits(deficit, "try-error")) head(deficit)
-options(op)
-```
-
----
-
-## `get_oecd_education()`
-
-**Get OECD education expenditure data**
-
-Downloads (and caches) expenditure on educational institutions as a share of GDP for OECD member countries from the OECD's Education at a Glance database.
-
-**Usage**
-
-```r
-get_oecd_education(countries = "all", start_year = 1990, refresh = FALSE)
-```
-
-**Arguments**
-
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `1990`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
-
-**Returns**
-
-A data frame with one row per country and year, and columns:
-
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
-- `year`: Calendar year (integer)
-- `series`: `"EDU_EXPENDITURE"` (character)
-- `value`: Expenditure on primary to tertiary education as a share of GDP (numeric)
-- `unit`: `"% of GDP"` (character)
-
-**Example**
-
-```r
-op <- options(readoecd.cache_dir = tempdir())
-edu <- try(get_oecd_education(c("AUS", "GBR", "USA"), start_year = 2000))
-if (!inherits(edu, "try-error")) head(edu)
 options(op)
 ```
 
@@ -225,9 +83,9 @@ options(op)
 
 ## `get_oecd_gdp()`
 
-**Get OECD GDP data**
+**Gross domestic product**
 
-Downloads (and caches) annual gross domestic product (GDP) for OECD member countries from the OECD National Accounts database.
+Annual GDP of OECD countries, in US dollars, from the OECD's Annual National Accounts.
 
 **Usage**
 
@@ -237,151 +95,29 @@ get_oecd_gdp(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Arguments**
 
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `1990`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+- `countries`: Three-letter codes of OECD members, such as `c("AUS", "GBR")`, or `"all"`. `list_oecd_countries()` gives the codes.
+- `start_year`: The first year to return.
+- `refresh`: `TRUE` downloads the figures again, even if there is a saved copy from the last 7 days.
 
 **Returns**
 
-A data frame with one row per country and year, and columns:
+A data frame with one row for each country and year, and columns:
 
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
-- `year`: Calendar year (integer)
+- `country`: Country code, ISO 3166-1 alpha-3 (character)
+- `country_name`: Country name in English (character)
+- `year`: Year (integer)
 - `series`: `"GDP"` (character)
 - `value`: GDP in millions of US dollars (numeric)
 - `unit`: `"Millions USD PPP, current prices"` (character)
+
+A year with no figure has no row. If a country has none at all, or a gap, or a break marked by the OECD, a message or warning says so.
 
 **Example**
 
 ```r
 op <- options(readoecd.cache_dir = tempdir())
 gdp <- try(get_oecd_gdp(c("AUS", "GBR", "USA"), start_year = 2010))
-if (!inherits(gdp, "try-error")) {
-  # The latest year, largest first
-  latest <- gdp[gdp$year == max(gdp$year), ]
-  latest[order(-latest$value), c("country_name", "year", "value")]
-}
-options(op)
-```
-
----
-
-## `get_oecd_health()`
-
-**Get OECD health expenditure data**
-
-Downloads (and caches) current expenditure on health as a share of GDP for OECD member countries from the System of Health Accounts.
-
-**Usage**
-
-```r
-get_oecd_health(countries = "all", start_year = 1990, refresh = FALSE)
-```
-
-**Arguments**
-
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `1990`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
-
-**Returns**
-
-A data frame with one row per country and year, and columns:
-
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
-- `year`: Calendar year (integer)
-- `series`: `"HEALTH_EXPENDITURE"` (character)
-- `value`: Current health expenditure as a share of GDP (numeric)
-- `unit`: `"% of GDP"` (character)
-
-**Example**
-
-```r
-op <- options(readoecd.cache_dir = tempdir())
-health <- try(get_oecd_health(c("AUS", "GBR", "USA"), start_year = 2000))
-if (!inherits(health, "try-error")) head(health)
-options(op)
-```
-
----
-
-## `get_oecd_inequality()`
-
-**Get OECD income inequality data**
-
-Downloads (and caches) the Gini coefficient of disposable income for OECD member countries from the OECD Income Distribution Database.
-
-**Usage**
-
-```r
-get_oecd_inequality(countries = "all", start_year = 1990, refresh = FALSE)
-```
-
-**Arguments**
-
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `1990`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
-
-**Returns**
-
-A data frame with one row per country and year, and columns:
-
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
-- `year`: Calendar year (integer)
-- `series`: `"GINI"` (character)
-- `value`: Gini coefficient of disposable income (numeric)
-- `unit`: `"Gini coefficient (0-1)"` (character)
-
-**Example**
-
-```r
-op <- options(readoecd.cache_dir = tempdir())
-gini <- try(get_oecd_inequality(c("AUS", "GBR", "USA", "DNK"), start_year = 2000))
-if (!inherits(gini, "try-error")) head(gini)
-options(op)
-```
-
----
-
-## `get_oecd_productivity()`
-
-**Get OECD productivity data**
-
-Downloads (and caches) labour productivity for OECD member countries from the OECD Productivity Database.
-
-**Usage**
-
-```r
-get_oecd_productivity(countries = "all", start_year = 1990, refresh = FALSE)
-```
-
-**Arguments**
-
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `1990`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
-
-**Returns**
-
-A data frame with one row per country and year, and columns:
-
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
-- `year`: Calendar year (integer)
-- `series`: `"GDP_PER_HOUR"` (character)
-- `value`: GDP per hour worked (numeric)
-- `unit`: `"USD PPP per hour, 2020 prices"` (character)
-
-**Example**
-
-```r
-op <- options(readoecd.cache_dir = tempdir())
-prod <- try(get_oecd_productivity(c("AUS", "GBR", "USA"), start_year = 2000))
-if (!inherits(prod, "try-error")) head(prod)
+if (!inherits(gdp, "try-error")) tail(gdp)
 options(op)
 ```
 
@@ -389,9 +125,9 @@ options(op)
 
 ## `get_oecd_tax()`
 
-**Get OECD tax revenue data**
+**Tax revenue**
 
-Downloads (and caches) total tax revenue as a share of GDP for OECD member countries from the OECD Revenue Statistics database.
+Annual tax revenue of OECD countries as a share of GDP, from the OECD's Revenue Statistics.
 
 **Usage**
 
@@ -401,27 +137,29 @@ get_oecd_tax(countries = "all", start_year = 1990, refresh = FALSE)
 
 **Arguments**
 
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `1990`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+- `countries`: Three-letter codes of OECD members, such as `c("AUS", "GBR")`, or `"all"`. `list_oecd_countries()` gives the codes.
+- `start_year`: The first year to return.
+- `refresh`: `TRUE` downloads the figures again, even if there is a saved copy from the last 7 days.
 
 **Returns**
 
-A data frame with one row per country and year, and columns:
+A data frame with one row for each country and year, and columns:
 
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
-- `year`: Calendar year (integer)
+- `country`: Country code, ISO 3166-1 alpha-3 (character)
+- `country_name`: Country name in English (character)
+- `year`: Year (integer)
 - `series`: `"TAX_REVENUE"` (character)
-- `value`: Total tax revenue as a share of GDP (numeric)
+- `value`: Tax revenue in per cent of GDP (numeric)
 - `unit`: `"% of GDP"` (character)
+
+A year with no figure has no row. If a country has none at all, or a gap, or a break marked by the OECD, a message or warning says so.
 
 **Example**
 
 ```r
 op <- options(readoecd.cache_dir = tempdir())
-tax <- try(get_oecd_tax(c("AUS", "GBR", "USA"), start_year = 2000))
-if (!inherits(tax, "try-error")) head(tax)
+tax <- try(get_oecd_tax(c("DNK", "GBR", "USA"), start_year = 2022))
+if (!inherits(tax, "try-error")) tax
 options(op)
 ```
 
@@ -429,9 +167,9 @@ options(op)
 
 ## `get_oecd_unemployment()`
 
-**Get OECD unemployment rates**
+**Unemployment rate**
 
-Downloads (and caches) monthly harmonised unemployment rates for OECD member countries from the OECD Labour Force Statistics database.
+Monthly unemployment rates of OECD countries: people without a job who are looking for one, as a share of the labour force. Seasonally adjusted.
 
 **Usage**
 
@@ -441,20 +179,22 @@ get_oecd_unemployment(countries = "all", start_year = 2000, refresh = FALSE)
 
 **Arguments**
 
-- `countries`: Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for every OECD member. Defaults to `"all"`. Run `list_oecd_countries()` to see the codes. If the OECD has nothing for a country, the function says so and returns the rest.
-- `start_year`: Numeric. Earliest year to include. Defaults to `2000`.
-- `refresh`: Logical. If `TRUE`, download again even if a cached copy exists. Defaults to `FALSE`.
+- `countries`: Three-letter codes of OECD members, such as `c("AUS", "GBR")`, or `"all"`. `list_oecd_countries()` gives the codes.
+- `start_year`: The first year to return.
+- `refresh`: `TRUE` downloads the figures again, even if there is a saved copy from the last 7 days.
 
 **Returns**
 
-A data frame with one row per country and month, and columns:
+A data frame with one row for each country and month, and columns:
 
-- `country`: ISO 3166-1 alpha-3 country code (character)
-- `country_name`: English country name, as the OECD writes it (character)
-- `period`: Calendar month in `"YYYY-MM"` format (character)
+- `country`: Country code, ISO 3166-1 alpha-3 (character)
+- `country_name`: Country name in English (character)
+- `period`: Month, such as `"2026-09"` (character)
 - `series`: `"Unemployment rate"` (character)
-- `value`: Unemployment rate as a percentage of the labour force (numeric)
+- `value`: Unemployment rate in per cent (numeric)
 - `unit`: `"% of labour force"` (character)
+
+A month with no figure has no row. If a country has none at all, or a gap, or a break marked by the OECD, a message or warning says so.
 
 **Example**
 
@@ -462,9 +202,9 @@ A data frame with one row per country and month, and columns:
 op <- options(readoecd.cache_dir = tempdir())
 une <- try(get_oecd_unemployment(c("AUS", "GBR"), start_year = 2020))
 if (!inherits(une, "try-error")) {
-  # Average rate in 2020
+  # The highest rate in 2020
   une2020 <- une[startsWith(une$period, "2020"), ]
-  aggregate(value ~ country_name, une2020, mean)
+  aggregate(value ~ country_name, une2020, max)
 }
 options(op)
 ```
@@ -475,7 +215,7 @@ options(op)
 
 **List OECD member countries**
 
-Returns a data frame of the 38 OECD member countries with their ISO 3166-1 alpha-3 codes and English names. No network call is required.
+The 38 members of the OECD, with the three-letter codes that the other functions take. Works without a connection.
 
 **Usage**
 
@@ -485,15 +225,19 @@ list_oecd_countries()
 
 **Returns**
 
-A data frame with columns:
+A data frame with one row for each country, and columns:
 
-- `iso3`: ISO 3166-1 alpha-3 country code (character)
-- `name`: English country name (character)
+- `iso3`: Country code, ISO 3166-1 alpha-3 (character)
+- `name`: Name in English, as the OECD writes it (character)
 
 **Example**
 
 ```r
-list_oecd_countries()
+members <- list_oecd_countries()
+head(members)
+
+# Find a code
+members[grepl("Korea", members$name), ]
 ```
 
 ---
