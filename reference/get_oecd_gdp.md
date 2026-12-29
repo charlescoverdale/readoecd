@@ -1,7 +1,7 @@
-# Get OECD GDP data
+# Gross domestic product
 
-Downloads (and caches) annual gross domestic product (GDP) for OECD
-member countries from the OECD National Accounts database.
+Annual GDP of OECD countries, in US dollars, from the OECD's Annual
+National Accounts.
 
 ## Usage
 
@@ -13,36 +13,35 @@ get_oecd_gdp(countries = "all", start_year = 1990, refresh = FALSE)
 
 - countries:
 
-  Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for
-  every OECD member. Defaults to `"all"`. Run
+  Three-letter codes of OECD members, such as `c("AUS", "GBR")`, or
+  `"all"`.
   [`list_oecd_countries()`](https://charlescoverdale.github.io/readoecd/reference/list_oecd_countries.md)
-  to see the codes. If the OECD has nothing for a country, the function
-  says so and returns the rest.
+  gives the codes.
 
 - start_year:
 
-  Numeric. Earliest year to include. Defaults to `1990`.
+  The first year to return.
 
 - refresh:
 
-  Logical. If `TRUE`, download again even if a cached copy exists.
-  Defaults to `FALSE`.
+  `TRUE` downloads the figures again, even if there is a saved copy from
+  the last 7 days.
 
 ## Value
 
-A data frame with one row per country and year, and columns:
+A data frame with one row for each country and year, and columns:
 
 - country:
 
-  ISO 3166-1 alpha-3 country code (character)
+  Country code, ISO 3166-1 alpha-3 (character)
 
 - country_name:
 
-  English country name, as the OECD writes it (character)
+  Country name in English (character)
 
 - year:
 
-  Calendar year (integer)
+  Year (integer)
 
 - series:
 
@@ -56,16 +55,29 @@ A data frame with one row per country and year, and columns:
 
   `"Millions USD PPP, current prices"` (character)
 
-## Details
+A year with no figure has no row. If a country has none at all, or a
+gap, or a break marked by the OECD, a message or warning says so.
 
-GDP is at current prices and converted to US dollars with purchasing
-power parities (PPPs), so countries can be compared in any one year. It
-includes inflation, so it is not a measure of real growth.
+## What the figures are
+
+Amounts in national currency are turned into dollars with purchasing
+power parities (PPPs), which allow for the difference in price levels
+between countries. That makes the size of economies comparable within
+one year. The figures are at current prices, so growth from one year to
+the next includes inflation. For real growth, use a volume series.
+
+Most countries report calendar years. Australia's year starts in July,
+so 2023 is July 2023 to June 2024. New Zealand's starts in April. The
+World Bank files that Australian year under 2024.
+
+For many countries, figures before 1995 are the OECD's estimates. The
+latest years are often provisional and are revised later.
 
 ## See also
 
-Other economic indicators:
+Other series:
 [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md),
+[`get_oecd_tax()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_tax.md),
 [`get_oecd_unemployment()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_unemployment.md)
 
 ## Examples
@@ -74,16 +86,15 @@ Other economic indicators:
 # \donttest{
 op <- options(readoecd.cache_dir = tempdir())
 gdp <- try(get_oecd_gdp(c("AUS", "GBR", "USA"), start_year = 2010))
-#> Downloading from OECD API...
-if (!inherits(gdp, "try-error")) {
-  # The latest year, largest first
-  latest <- gdp[gdp$year == max(gdp$year), ]
-  latest[order(-latest$value), c("country_name", "year", "value")]
-}
-#>      country_name year    value
-#> 48  United States 2025 30861292
-#> 32 United Kingdom 2025  4496301
-#> 16      Australia 2025  2100512
+#> Downloading GDP from the OECD.
+if (!inherits(gdp, "try-error")) tail(gdp)
+#>    country  country_name year series    value                             unit
+#> 43     USA United States 2020    GDP 21375281 Millions USD PPP, current prices
+#> 44     USA United States 2021    GDP 23745848 Millions USD PPP, current prices
+#> 45     USA United States 2022    GDP 26059709 Millions USD PPP, current prices
+#> 46     USA United States 2023    GDP 27825886 Millions USD PPP, current prices
+#> 47     USA United States 2024    GDP 29380991 Millions USD PPP, current prices
+#> 48     USA United States 2025    GDP 30861292 Millions USD PPP, current prices
 options(op)
 # }
 ```

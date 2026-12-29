@@ -2,80 +2,123 @@
 
 ## readoecd (development version)
 
+### Cut to six functions
+
+The package had 13 functions. It now does one thing: it downloads GDP,
+inflation, unemployment and tax revenue for the OECD’s 38 members. Fewer
+functions can be checked more thoroughly.
+
+| Removed | Use instead |
+|----|----|
+| `get_oecd_deficit()` | Table `OECD.SDD.NAD,DSD_NAAG@DF_NAAG`, key `A.GBR.B9S13.PT_B1GQ.` |
+| `get_oecd_current_account()` | Table `OECD.SDD.TPS,DSD_BOP@DF_BOP`, key `GBR.WXD.CA.B.T.A.USD_EXC.N` |
+| `get_oecd_productivity()` | Table `OECD.SDD.TPS,DSD_PDB@DF_PDB`, key `GBR.A.GDPHRS._T.USD_PPP_H.LR.N..PPP` |
+| `get_oecd_health()` | Table `OECD.ELS.HD,DSD_SHA@DF_SHA`, key `GBR.A.EXP_HEALTH.PT_B1GQ._T.._T.._T...` |
+| `get_oecd_education()` | Table `OECD.EDU.IMEP,DSD_EAG_UOE_FIN@DF_UOE_FIN_INDIC_SOURCE_NATURE`, key `GBR.EXP.ISCED11_1T8._T.INST_EDU.DIR_EXP._Z.PT_B1GQ.` |
+| `get_oecd_inequality()` | Table `OECD.WISE.INE,DSD_WISE_IDD@DF_IDD`, key `GBR.A.INC_DISP_GINI..0_TO_1._T.METH2012..` |
+| `check_oecd_api()` | Nothing: every function says so if the OECD cannot be reached |
+
+To get one of these series, put its table and key in this address. Join
+countries with a plus sign, as in `GBR+USA`. Each was tried for the
+United Kingdom in December 2026, and gives one figure a year. The Gini
+coefficient has two for the year in which a country changed its method,
+such as France in 2020: the column `DEFINITION` tells them apart.
+
+``` r
+
+table <- "OECD.SDD.NAD,DSD_NAAG@DF_NAAG"
+key <- "A.GBR.B9S13.PT_B1GQ."
+x <- read.csv(paste0("https://sdmx.oecd.org/public/rest/data/", table, ",/", key, "?format=csvfile"))
+```
+
+The OECDdata and rsdmx packages, and the [OECD Data
+Explorer](https://data-explorer.oecd.org), have every other table.
+
+### If you used a removed function
+
+These faults are in version 0.3.5:
+
+- `get_oecd_education()` returned many rows for each country and year,
+  all labelled the same: every level of education, by who paid and by
+  kind of institution. For the United Kingdom there were 128 for 2020,
+  the last year in the table it read.
+- `get_oecd_current_account()` read an old version of the table.
+  Australia in 2022 has a surplus of USD 4,329m there, and a deficit of
+  USD 1,410m in the current one.
+- `get_oecd_inequality()` returned two values for nine cases in which a
+  country changed its method, such as France in 2020.
+- `get_oecd_productivity()` is in prices of 2020, not current prices as
+  the help said.
+- `get_oecd_productivity()` and `get_oecd_health()` downloaded far more
+  than they kept: for productivity, 1.6 million rows for every country.
+
 ### Results that change
 
-- [`get_oecd_education()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_education.md)
-  returned about 100 rows for each country and year, all labelled the
-  same: public, private, total, by level and by type of spending. It now
-  returns one figure, spending on primary to tertiary institutions from
-  all sources, from the current edition of Education at a Glance. The
-  table it read before stops at 2020.
-
 - [`get_oecd_tax()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_tax.md)
-  and
-  [`get_oecd_current_account()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_current_account.md)
-  read editions that the OECD no longer updates. Tax revenue stopped at
-  2022, and older years have been revised since: Norway in 2022 is 41.9%
-  of GDP, not 44.3%. Both now read the current edition.
+  read a version of the table that the OECD no longer updates. It
+  stopped at 2022, and older years have been revised since: Norway in
+  2022 is 41.9% of GDP, not 44.3%. It now reads the current version,
+  which goes to 2025.
 
 - [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md)
-  had nothing recent for Japan (after 2020), Chile, Costa Rica or
-  Mexico, which now report in a second OECD table. It reads both.
+  had nothing recent for Japan (after 2020), Costa Rica (2021), Chile or
+  Mexico (2023), which now report in a second OECD table. It reads both.
 
-- [`get_oecd_inequality()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_inequality.md)
-  returned two values for some years in which a country changed its
-  method. It now returns the current one.
+- Two names in
+  [`list_oecd_countries()`](https://charlescoverdale.github.io/readoecd/reference/list_oecd_countries.md)
+  are now as the OECD writes them, and as they already were in the data:
+  “Czechia” and “Türkiye”.
 
-- [`get_oecd_productivity()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_productivity.md)
-  is in prices of 2020, not current prices as the help said. The values
-  are unchanged. `unit` now says `"USD PPP per hour, 2020 prices"`
-  instead of `"USD_PPP_H"`.
+- If the OECD has no figures for a country you named, you get a warning
+  that names it, with the data for the others. It was left out without a
+  word, or, if you named no other, there was an error about the OECD
+  having moved the table. If nothing is left, the result is a data frame
+  with no rows and the usual columns.
+
+### One download for each series
+
+- The first call downloads a series for every country and year, and
+  saves it for 7 days. Asking for other countries or years needs no
+  download. Every combination of countries and years was a request of
+  its own, and the OECD allows about 60 an hour.
+
+- When you reach that limit, the error says so, and how long to wait.
+
+- When the OECD cannot be reached, you get the last saved copy, with a
+  warning that gives its date.
+
+- Each reply is checked. If the OECD changes a table, renames a code or
+  sends more than one figure for a country and year, the function stops
+  and says what changed.
+
+- You are told when a country’s latest figure is old, when there is a
+  gap, and where the OECD marks a break in the series.
 
 ### Bug fixes
 
-- Naming 29 or more countries failed after the download, because the
-  cache file’s name was too long.
-
-- A country with no data gave an error about the OECD having moved the
-  table. You now get a warning that names the country, with the data for
-  the others. With `"all"` it is a message.
-
-- [`get_oecd_productivity()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_productivity.md)
-  and
-  [`get_oecd_health()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_health.md)
-  downloaded the whole table to keep a small part of it: 1.6 million
-  rows for productivity. Every function now asks for its own series
-  only, and takes a second or two.
+- Naming 29 or more countries (27 for unemployment, 28 for tax) failed
+  after the download, because the name of the saved file was too long.
 
 - An empty `countries` returned every member. It is now an error, and so
   is a `start_year` that is not a year.
 
-- If the OECD ever sends more than one figure for a country and year,
-  the function stops and says so. It used to return them all.
-
-- When the OECD refuses a request, the error gives its reason. If the
-  OECD asks for a long wait, the function says so at once and does not
-  sleep through it. This needs httr2 1.2.2.
-
-- An interrupted download no longer leaves a damaged file in the cache,
-  and a cache folder that cannot be written gives a warning and still
-  returns the data.
+- An interrupted call no longer leaves a damaged file behind, and a
+  folder that cannot be written gives a warning and still returns the
+  data.
 
 - [`clear_oecd_cache()`](https://charlescoverdale.github.io/readoecd/reference/clear_oecd_cache.md)
-  deletes only files that readoecd downloaded. If you had pointed
+  deletes only files that this package saved. If you had pointed
   `options(readoecd.cache_dir = )` at a folder that held your own work,
-  it deleted every file in it. The default cache folder was never
-  affected.
-
-### Other changes
+  it deleted every file in it. The default folder was never affected.
 
 - The help pages say what each figure covers.
   [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md)
   returns each country’s own index, not a harmonised one, as the help
-  used to claim.
+  claimed. GDP and tax for Australia and New Zealand, and tax for Japan,
+  are for financial years.
 
-- The README is built by running its code. Tests compare every series
-  with figures from national statistics offices.
+It now needs rlang, which the error messages used before without saying
+so.
 
 ## readoecd 0.3.5
 
@@ -134,10 +177,10 @@ codes.
 | Function | Cause | Fix |
 |----|----|----|
 | [`get_oecd_tax()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_tax.md) | Dataflow gained a `CTRY_SPECIFIC_REVENUE` dimension, so the filter was one position short and returned HTTP 422 | Added the position |
-| [`get_oecd_health()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_health.md) | Requesting version 1.0 of a dataflow now at 1.1 returns no records | Bumped to 1.1, and `PT_GDP` became `PT_B1GQ` |
-| [`get_oecd_deficit()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_deficit.md) | `CHAPTER = "_Z"` matched nothing | Left the dimension open |
-| [`get_oecd_current_account()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_current_account.md) | `COUNTERPART_AREA`, `FS_ENTRY` and `ADJUSTMENT` all used `_Z` | Now `WXD`, `T` and `N` |
-| [`get_oecd_productivity()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_productivity.md) | `DSD_PDB@DF_PDB_LV` answers HTTP 500 for every query | Reads `DSD_PDB@DF_PDB` version 2.0 |
+| `get_oecd_health()` | Requesting version 1.0 of a dataflow now at 1.1 returns no records | Bumped to 1.1, and `PT_GDP` became `PT_B1GQ` |
+| `get_oecd_deficit()` | `CHAPTER = "_Z"` matched nothing | Left the dimension open |
+| `get_oecd_current_account()` | `COUNTERPART_AREA`, `FS_ENTRY` and `ADJUSTMENT` all used `_Z` | Now `WXD`, `T` and `N` |
+| `get_oecd_productivity()` | `DSD_PDB@DF_PDB_LV` answers HTTP 500 for every query | Reads `DSD_PDB@DF_PDB` version 2.0 |
 
 ### Tax revenue was returning an empty frame
 
@@ -207,12 +250,10 @@ CRAN release: 2026-03-12
 - Added
   [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md)
   — annual CPI inflation rate, year-on-year (OECD Prices database).
-- Added
-  [`get_oecd_deficit()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_deficit.md)
-  — general government net lending/borrowing as % of GDP (NAAG).
-- Added
-  [`get_oecd_inequality()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_inequality.md)
-  — Gini coefficient of disposable income (OECD IDD).
+- Added `get_oecd_deficit()` — general government net lending/borrowing
+  as % of GDP (NAAG).
+- Added `get_oecd_inequality()` — Gini coefficient of disposable income
+  (OECD IDD).
 
 ## readoecd 0.2.0
 
@@ -222,18 +263,14 @@ CRAN release: 2026-03-12
 - Added
   [`get_oecd_tax()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_tax.md)
   — total tax revenue as % of GDP (OECD Revenue Statistics).
-- Added
-  [`get_oecd_health()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_health.md)
-  — total health expenditure as % of GDP (SHA database).
-- Added
-  [`get_oecd_education()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_education.md)
-  — total education expenditure as % of GDP (EAG UOE Finance).
-- Added
-  [`get_oecd_productivity()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_productivity.md)
-  — GDP per hour worked or per capita (OECD PDB).
-- Added
-  [`get_oecd_current_account()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_current_account.md)
-  — annual current account balance in USD (OECD BOP).
+- Added `get_oecd_health()` — total health expenditure as % of GDP (SHA
+  database).
+- Added `get_oecd_education()` — total education expenditure as % of GDP
+  (EAG UOE Finance).
+- Added `get_oecd_productivity()` — GDP per hour worked or per capita
+  (OECD PDB).
+- Added `get_oecd_current_account()` — annual current account balance in
+  USD (OECD BOP).
 
 ## readoecd 0.1.0
 
@@ -242,7 +279,7 @@ CRAN release: 2026-03-12
   — monthly unemployment rates for all 38 OECD members.
 - Utility functions:
   [`list_oecd_countries()`](https://charlescoverdale.github.io/readoecd/reference/list_oecd_countries.md),
-  [`check_oecd_api()`](https://charlescoverdale.github.io/readoecd/reference/check_oecd_api.md),
+  `check_oecd_api()`,
   [`clear_oecd_cache()`](https://charlescoverdale.github.io/readoecd/reference/clear_oecd_cache.md).
 - Data is downloaded from the OECD Data Explorer API on first use and
   cached locally.

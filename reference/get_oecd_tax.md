@@ -1,7 +1,7 @@
-# Get OECD tax revenue data
+# Tax revenue
 
-Downloads (and caches) total tax revenue as a share of GDP for OECD
-member countries from the OECD Revenue Statistics database.
+Annual tax revenue of OECD countries as a share of GDP, from the OECD's
+Revenue Statistics.
 
 ## Usage
 
@@ -13,36 +13,35 @@ get_oecd_tax(countries = "all", start_year = 1990, refresh = FALSE)
 
 - countries:
 
-  Character vector of ISO 3166-1 alpha-3 country codes, or `"all"` for
-  every OECD member. Defaults to `"all"`. Run
+  Three-letter codes of OECD members, such as `c("AUS", "GBR")`, or
+  `"all"`.
   [`list_oecd_countries()`](https://charlescoverdale.github.io/readoecd/reference/list_oecd_countries.md)
-  to see the codes. If the OECD has nothing for a country, the function
-  says so and returns the rest.
+  gives the codes.
 
 - start_year:
 
-  Numeric. Earliest year to include. Defaults to `1990`.
+  The first year to return.
 
 - refresh:
 
-  Logical. If `TRUE`, download again even if a cached copy exists.
-  Defaults to `FALSE`.
+  `TRUE` downloads the figures again, even if there is a saved copy from
+  the last 7 days.
 
 ## Value
 
-A data frame with one row per country and year, and columns:
+A data frame with one row for each country and year, and columns:
 
 - country:
 
-  ISO 3166-1 alpha-3 country code (character)
+  Country code, ISO 3166-1 alpha-3 (character)
 
 - country_name:
 
-  English country name, as the OECD writes it (character)
+  Country name in English (character)
 
 - year:
 
-  Calendar year (integer)
+  Year (integer)
 
 - series:
 
@@ -50,38 +49,57 @@ A data frame with one row per country and year, and columns:
 
 - value:
 
-  Total tax revenue as a share of GDP (numeric)
+  Tax revenue in per cent of GDP (numeric)
 
 - unit:
 
   `"% of GDP"` (character)
 
-## Details
+A year with no figure has no row. If a country has none at all, or a
+gap, or a break marked by the OECD, a message or warning says so.
 
-Covers every level of government and every kind of tax, including
-compulsory social security contributions. The latest year is the OECD's
-first estimate, and some countries are missing from it.
+## What the figures are
+
+All taxes, at every level of government, including compulsory social
+security contributions. National figures may count other things as
+taxes.
+
+The OECD publishes a new edition late each year, and revises earlier
+years. Figures for the latest year are preliminary, and some countries
+(Australia and Japan in the 2026 edition) have none yet.
+
+Most countries report calendar years. For Australia and New Zealand the
+year starts in July, so 2023 is July 2023 to June 2024. Japan's starts
+in April.
 
 ## See also
 
-Other fiscal:
-[`get_oecd_deficit()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_deficit.md)
+Other series:
+[`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md),
+[`get_oecd_gdp()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_gdp.md),
+[`get_oecd_unemployment()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_unemployment.md)
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(readoecd.cache_dir = tempdir())
-tax <- try(get_oecd_tax(c("AUS", "GBR", "USA"), start_year = 2000))
-#> Downloading from OECD API...
-if (!inherits(tax, "try-error")) head(tax)
-#>   country country_name year      series    value     unit
-#> 1     AUS    Australia 2000 TAX_REVENUE 30.29965 % of GDP
-#> 2     AUS    Australia 2001 TAX_REVENUE 28.79600 % of GDP
-#> 3     AUS    Australia 2002 TAX_REVENUE 29.67105 % of GDP
-#> 4     AUS    Australia 2003 TAX_REVENUE 29.76891 % of GDP
-#> 5     AUS    Australia 2004 TAX_REVENUE 30.06926 % of GDP
-#> 6     AUS    Australia 2005 TAX_REVENUE 29.76387 % of GDP
+tax <- try(get_oecd_tax(c("DNK", "GBR", "USA"), start_year = 2022))
+#> Downloading tax revenue from the OECD.
+if (!inherits(tax, "try-error")) tax
+#>    country   country_name year      series    value     unit
+#> 1      DNK        Denmark 2022 TAX_REVENUE 42.05492 % of GDP
+#> 2      DNK        Denmark 2023 TAX_REVENUE 44.15948 % of GDP
+#> 3      DNK        Denmark 2024 TAX_REVENUE 43.98756 % of GDP
+#> 4      DNK        Denmark 2025 TAX_REVENUE 43.72453 % of GDP
+#> 5      GBR United Kingdom 2022 TAX_REVENUE 34.40900 % of GDP
+#> 6      GBR United Kingdom 2023 TAX_REVENUE 34.41057 % of GDP
+#> 7      GBR United Kingdom 2024 TAX_REVENUE 33.84963 % of GDP
+#> 8      GBR United Kingdom 2025 TAX_REVENUE 34.64657 % of GDP
+#> 9      USA  United States 2022 TAX_REVENUE 28.01106 % of GDP
+#> 10     USA  United States 2023 TAX_REVENUE 25.27149 % of GDP
+#> 11     USA  United States 2024 TAX_REVENUE 25.45362 % of GDP
+#> 12     USA  United States 2025 TAX_REVENUE 26.23355 % of GDP
 options(op)
 # }
 ```

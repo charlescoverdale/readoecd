@@ -1,36 +1,79 @@
 # readoecd
 
-[![CRAN
-status](https://www.r-pkg.org/badges/version/readoecd)](https://CRAN.R-project.org/package=readoecd)
-[![CRAN
-downloads](https://cranlogs.r-pkg.org/badges/readoecd)](https://cran.r-project.org/package=readoecd)
-[![Total
-Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readoecd)](https://CRAN.R-project.org/package=readoecd)
-[![Lifecycle:
-stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
-[![License:
-MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+Download GDP, inflation, unemployment and tax revenue for the 38
+countries of the OECD into R.
 
-**readoecd** downloads the OECD’s main economic and social indicators
-into R as tidy data frames. Name the countries and the first year, and
-you get one row for each country and year:
+## The OECD makes countries comparable. Getting at the numbers is the hard part.
+
+The Organisation for Economic Co-operation and Development (OECD) is a
+club of 38 mostly rich countries, based in Paris. Its members use it to
+compare notes on policy. To do that it needs numbers that can be
+compared, which is more than any one national statistics office can
+offer: one definition of unemployment, GDP in dollars that allow for
+differences in prices, social security counted as a tax in every
+country. When you read that Danes pay more tax than Americans, the
+figure often comes from here.
+
+In 2024 the OECD replaced its data service with a new one. Everything is
+in it, and that is the trouble. To find out how large Denmark’s economy
+is, you have to get past this:
+
+- **There are 1,576 tables.** The one with annual GDP is called
+  `DSD_NAMAIN10@DF_TABLE1`
+- **Each table has its own codes.** For GDP you pick one for each of
+  twelve dimensions. Leave them open, and Denmark’s GDP for 2024 comes
+  back 29 times, in five units
+- **Old versions stay online.** Version 1.0 of the tax table still
+  answers. It stops at 2022, and says that Norway’s taxes were 44.3 per
+  cent of GDP that year. The current version says 41.9
+- **Countries move.** Inflation for Japan stops in 2020 in one table and
+  carries on in another
+- **A year is not always a year.** Australia’s GDP for 2023 covers July
+  2023 to June 2024
+- **Downloads are rationed,** to about 60 an hour from one connection
+
+`readoecd` does this work for four series that people often need. It
+asks for the current version of the table, checks that the reply is the
+series it asked for, and returns one row for each country and period. If
+a country is missing, or its figures have a gap or a break, it tells
+you.
+
+## How is this different from what already exists?
+
+For one number, use the [OECD Data
+Explorer](https://data-explorer.oecd.org) in your browser. In code, this
+is the difference:
 
 ``` r
 
-library(readoecd)
+# Without readoecd
+# Search the catalogue for the table, look up its dimensions and their codes, and build this:
+url <- paste0("https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN10@DF_TABLE1,/",
+              "A.DNK+GBR+USA.S1.S1.B1GQ._Z._Z._Z.USD_PPP.V.N.T0102?format=csvfile")
+gdp <- read.csv(url)
+# ... then sort it, pick 4 of the 21 columns, and find out what USD_PPP and V mean ...
 
-get_oecd_tax(c("DNK", "GBR", "USA"), start_year = 2024)
-#>   country   country_name year      series    value     unit
-#> 1     DNK        Denmark 2024 TAX_REVENUE 43.98756 % of GDP
-#> 2     DNK        Denmark 2025 TAX_REVENUE 43.72453 % of GDP
-#> 3     GBR United Kingdom 2024 TAX_REVENUE 33.84963 % of GDP
-#> 4     GBR United Kingdom 2025 TAX_REVENUE 34.64657 % of GDP
-#> 5     USA  United States 2024 TAX_REVENUE 25.45362 % of GDP
-#> 6     USA  United States 2025 TAX_REVENUE 26.23355 % of GDP
+# With readoecd
+gdp <- get_oecd_gdp(c("DNK", "GBR", "USA"))
 ```
 
-You don’t need the OECD’s table names or dimension codes. Every function
-returns the same columns, and downloads are kept for a week.
+Other packages on CRAN can read any OECD table. For anything beyond the
+four series here, use one of these:
+
+- [OECDdata](https://CRAN.R-project.org/package=OECDdata) by Alek
+  Rutkowski is new (October 2026). It searches the catalogue, lists the
+  codes of a table and downloads it
+- [rsdmx](https://CRAN.R-project.org/package=rsdmx) by Emmanuel Blondel
+  reads the OECD, Eurostat, the ECB and many others. You give it the
+  address
+- [OECD](https://CRAN.R-project.org/package=OECD) by Eric Persson was
+  written for the old service. The OECD now passes the CRAN version’s
+  requests to the new service without the filter: on 28 December 2026,
+  asking for Australia’s GDP returned every country, and much more than
+  GDP. The version on [GitHub](https://github.com/expersso/OECD) uses
+  the new service
+
+With all three, choosing the table and the codes is up to you.
 
 ## Installation
 
@@ -39,193 +82,238 @@ returns the same columns, and downloads are kept for a week.
 install.packages("readoecd")
 
 # Or install the development version from GitHub
-# install.packages("remotes")
-remotes::install_github("charlescoverdale/readoecd")
+# install.packages("devtools")
+devtools::install_github("charlescoverdale/readoecd")
 ```
 
-## How is this different from other packages?
-
-[`OECD`](https://cran.r-project.org/package=OECD) by Eric Persson is a
-general interface to every OECD table. The version on CRAN (0.2.5) was
-written for the address the OECD closed in 2024, so install the updated
-one from [GitHub](https://github.com/expersso/OECD).
-[`rsdmx`](https://cran.r-project.org/package=rsdmx) reads the OECD and
-many other providers. With both you choose the table and its codes
-yourself, which is what you want for anything beyond the headline
-series.
-
-readoecd covers ten headline series, with those choices made and
-documented.
-
-## Functions
-
-| Function | Returns | Unit |
-|----|----|----|
-| [`get_oecd_gdp()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_gdp.md) | Gross domestic product | USD million at PPP, current prices |
-| [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md) | Inflation in each country’s own CPI, all items | % change on a year earlier |
-| [`get_oecd_unemployment()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_unemployment.md) | Unemployment rate, monthly, seasonally adjusted | % of the labour force |
-| [`get_oecd_tax()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_tax.md) | Total tax revenue, all levels of government | % of GDP |
-| [`get_oecd_deficit()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_deficit.md) | General government net lending (negative is a deficit) | % of GDP |
-| [`get_oecd_health()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_health.md) | Current health expenditure, all sources | % of GDP |
-| [`get_oecd_education()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_education.md) | Expenditure on primary to tertiary institutions, all sources | % of GDP |
-| [`get_oecd_inequality()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_inequality.md) | Gini coefficient of disposable income | 0 to 1 |
-| [`get_oecd_productivity()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_productivity.md) | GDP per hour worked | USD at PPP, constant prices |
-| [`get_oecd_current_account()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_current_account.md) | Current account balance | USD million, market exchange rates |
-| [`list_oecd_countries()`](https://charlescoverdale.github.io/readoecd/reference/list_oecd_countries.md) | The 38 members and their codes |  |
-| [`check_oecd_api()`](https://charlescoverdale.github.io/readoecd/reference/check_oecd_api.md) | Whether the OECD’s service is up |  |
-| [`clear_oecd_cache()`](https://charlescoverdale.github.io/readoecd/reference/clear_oecd_cache.md) | Deletes downloaded files |  |
-
-Each `get_oecd_*()` function takes `countries` (ISO3 codes, or `"all"`),
-`start_year` and `refresh`. For another cut of the data, such as tax by
-type or unemployment by age, browse the [OECD Data
-Explorer](https://data-explorer.oecd.org) and use one of the general
-packages above.
+This page describes the development version. The [change
+log](https://charlescoverdale.github.io/readoecd/news/) lists what
+differs from the version on CRAN.
 
 ## Examples
 
-### Inflation after the pandemic
+What did the pandemic and the inflation that followed do to rich
+countries, and what do their governments take in tax?
+
+### 1. Where did the pandemic cost jobs?
 
 ``` r
 
-cpi <- get_oecd_cpi(c("AUS", "DEU", "GBR", "JPN", "USA"), start_year = 2019)
+library(readoecd)
 
-# One row for each country, one column for each year
-wide <- function(x) with(x, tapply(round(value, 1), list(country_name, year), sum))
-wide(cpi)
-#>                2019 2020 2021 2022 2023 2024 2025
-#> Australia       1.6  0.8  2.9  6.6  5.6  3.2  2.9
-#> Germany         1.4  0.1  3.1  6.9  5.9  2.3  2.2
-#> Japan           0.5  0.0 -0.2  2.5  3.3  2.7  3.2
-#> United Kingdom  1.7  1.0  2.5  7.9  6.8  3.3  3.9
-#> United States   1.8  1.2  4.7  8.0  4.1  2.9   NA
+jobs <- get_oecd_unemployment(c("DEU", "GBR", "JPN", "USA"), start_year = 2018)
+jobs <- jobs[jobs$period < "2024", ]
+jobs$date <- as.Date(paste0(jobs$period, "-01"))
+
+colours <- c(DEU = "#c0504d", GBR = "#4f7942", JPN = "#7f6084", USA = "#1f4e79")
+par(mar = c(2.5, 4, 2.5, 7), las = 1, bty = "l")
+plot(range(jobs$date), c(0, 16), type = "n", xaxs = "i", yaxs = "i", xaxt = "n",
+     xlab = "", ylab = "Per cent of the labour force")
+axis.Date(1, at = as.Date(paste0(2018:2023, "-01-01")), format = "%Y")
+for (code in names(colours)) {
+  one <- jobs[jobs$country == code, ]
+  lines(one$date, one$value, lwd = 2, col = colours[code])
+}
+ends <- jobs[jobs$period == "2023-12", ]
+gap <- c(DEU = -0.4, GBR = 0.9, JPN = -0.8, USA = 0.1)  # so that the names don't touch
+mtext(ends$country_name, side = 4, at = ends$value + gap[ends$country], line = 0.3, col = colours[ends$country])
+title("Unemployment rate, seasonally adjusted", adj = 0, font.main = 1)
 ```
 
-The OECD has no 2025 average for the United States, which published no
-CPI for October 2025.
+![Line chart of monthly unemployment rates in Germany, Japan, the United
+Kingdom and the United States from 2018 to 2023. Only the United States
+has a large jump, in April 2020](reference/figures/README-jobs-1.png)
 
-These are national indices, which differ in what they cover. For the
-United Kingdom the OECD uses CPIH (7.9% in 2022), not the headline CPI
-(9.1%).
+Of these four, mainly in the United States. The rate went from 3.5 per
+cent in February 2020 to 14.8 in April. In Germany, Japan and the United
+Kingdom, where governments paid firms to keep people on, it rose by 0.6
+to 1.2 points that year. Costa Rica, Colombia and Canada, which are not
+in the chart, had jumps of 8 to 12 points.
 
-### Fiscal positions in the pandemic
+### 2. Who had the most inflation?
 
 ``` r
 
-deficit <- get_oecd_deficit(c("AUS", "DEU", "GBR", "USA"), start_year = 2018)
-wide(deficit)
-#>                2018 2019  2020  2021 2022 2023 2024 2025
-#> Australia      -1.3 -6.7  -8.1  -4.3 -1.7 -1.6 -2.8 -3.6
-#> Germany         1.9  1.3  -4.3  -3.2 -1.9 -2.2 -2.7 -2.9
-#> United Kingdom -2.2 -2.3 -12.9  -7.4 -4.5 -6.1 -5.9 -5.3
-#> United States  -6.1 -6.7 -15.0 -12.0 -3.7 -7.9 -8.0 -6.5
+cpi <- get_oecd_cpi(start_year = 2021)
+cpi <- cpi[cpi$year <= 2024, ]
+
+# Four years of inflation, one on top of the other
+rise <- aggregate(value ~ country_name, cpi, function(x) round(100 * (prod(1 + x / 100) - 1), 1))
+names(rise)[2] <- "prices_2020_to_2024_pct"
+rise <- rise[order(-rise$prices_2020_to_2024_pct), ]
+print(rise[c(1:4, 35:38), ], row.names = FALSE)
+#>  country_name prices_2020_to_2024_pct
+#>       Türkiye                   402.6
+#>       Hungary                    46.3
+#>       Estonia                    41.2
+#>        Poland                    38.9
+#>        Israel                    13.8
+#>    Costa Rica                    10.3
+#>         Japan                     8.5
+#>   Switzerland                     6.8
 ```
 
-### Who produces most in an hour of work?
+Prices in the middle country rose by 21 per cent in four years.
+Switzerland and Japan had the least inflation, at under 9 per cent.
+Türkiye is in a class of its own.
+
+### 3. Which countries tax the most?
 
 ``` r
 
-prod <- get_oecd_productivity("all", start_year = 2015)
-latest <- prod[prod$year == 2024, ]
-head(latest[order(-latest$value), c("country_name", "year", "value", "unit")], 5)
-#>     country_name year     value                          unit
-#> 206      Ireland 2024 136.60310 USD PPP per hour, 2020 prices
-#> 283   Luxembourg 2024 107.98288 USD PPP per hour, 2020 prices
-#> 327       Norway 2024  99.66981 USD PPP per hour, 2020 prices
-#> 118      Denmark 2024  93.51063 USD PPP per hour, 2020 prices
-#> 32       Belgium 2024  90.94397 USD PPP per hour, 2020 prices
+tax <- get_oecd_tax(start_year = 2024)
+
+# The latest year for each country
+tax <- tax[!duplicated(tax$country, fromLast = TRUE), ]
+tax <- tax[order(tax$value), ]
+average <- mean(tax$value)
+
+par(mar = c(4, 9, 3.5, 1), las = 1)
+bars <- barplot(tax$value, names.arg = tax$country_name, horiz = TRUE, border = NA, xlim = c(0, 50), yaxs = "i",
+                col = ifelse(tax$country == "GBR", "#c0504d", "#1f4e79"), cex.names = 0.75, xlab = "Per cent of GDP")
+abline(v = average, lty = 2)
+mtext(paste("Average", round(average, 1)), side = 3, at = average, cex = 0.8)
+title("Tax revenue, 2025 or latest year", adj = 0, font.main = 1, line = 2)
 ```
 
-GDP per hour is inflated in Ireland and Luxembourg by multinational
-firms and cross-border workers.
+![Bar chart of tax revenue as a share of GDP in the 38 OECD countries,
+from France at the top to Mexico at the bottom, with a line at the
+average](reference/figures/README-taxes-1.png)
 
-### How unequal are incomes?
+France, at 44.2 per cent, with Denmark and Austria just behind. Mexico
+takes the least. The United Kingdom (34.6) is close to the average of
+34.2, which is also the average in the OECD’s own report, *Revenue
+Statistics 2026*. Australia and Japan have no figure for 2025 yet, so
+theirs are for 2024.
 
-Countries report in different years. Take the latest for each:
+### 4. What does that come to in money?
+
+Every function returns the same columns, so two series are easy to put
+together:
 
 ``` r
 
-gini <- get_oecd_inequality("all", start_year = 2015)
-latest <- do.call(rbind, lapply(split(gini, gini$country), tail, 1))
-ranked <- latest[order(latest$value), c("country_name", "year", "value")]
-print(head(ranked, 3), row.names = FALSE)
-#>     country_name year     value
-#>  Slovak Republic 2024 0.2347672
-#>          Belgium 2024 0.2437413
-#>          Iceland 2019 0.2467949
-print(tail(ranked, 3), row.names = FALSE)
-#>  country_name year     value
-#>       Türkiye 2024 0.4275310
-#>         Chile 2024 0.4423801
-#>    Costa Rica 2025 0.4576662
+gdp <- get_oecd_gdp(start_year = 2024)
+both <- merge(gdp, tax, by = c("country", "country_name", "year"), suffixes = c("_gdp", "_tax"))
+both$tax_usd_bn <- round(both$value_gdp / 1000 * both$value_tax / 100)
+both <- both[order(-both$tax_usd_bn), ]
+
+print(head(data.frame(country = both$country_name, year = both$year, tax_pct = round(both$value_tax, 1),
+                      gdp_usd_bn = round(both$value_gdp / 1000), tax_usd_bn = both$tax_usd_bn), 6), row.names = FALSE)
+#>         country year tax_pct gdp_usd_bn tax_usd_bn
+#>   United States 2025    26.2      30861       8096
+#>         Germany 2025    38.9       6380       2485
+#>           Japan 2024    32.4       6714       2174
+#>          France 2025    44.2       4414       1953
+#>           Italy 2025    43.1       3711       1600
+#>  United Kingdom 2025    34.6       4496       1558
 ```
 
-### Surpluses and deficits with the rest of the world
+The United States takes a small share (31st of 38) of a very large
+economy, and ends up with more than the next three countries together.
+The dollars are at purchasing power parity: they allow for the fact that
+a dollar buys more in some countries than in others.
 
-``` r
+## Functions
 
-ca <- get_oecd_current_account("all", start_year = 2015)
-latest <- ca[ca$year == 2024, ]
-latest <- latest[order(-latest$value), c("country_name", "year", "value")]
-print(head(latest, 3), row.names = FALSE)
-#>  country_name year    value
-#>       Germany 2024 275915.3
-#>         Japan 2024 192547.7
-#>       Ireland 2024 103633.2
-print(tail(latest, 3), row.names = FALSE)
-#>    country_name year       value
-#>       Australia 2024   -47345.19
-#>  United Kingdom 2024  -107671.30
-#>   United States 2024 -1198621.00
-```
+### Series
 
-## Missing countries
+Each takes `countries` (three-letter codes, or `"all"`), `start_year`,
+and `refresh = TRUE` to download the figures again.
 
-The OECD does not have every series for every member. If a country you
-name has nothing, a warning says so. With `"all"`, a message lists the
-members that are missing:
+| Function | Description | How often | From |
+|----|----|----|----|
+| [`get_oecd_gdp()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_gdp.md) | Gross domestic product in millions of US dollars, at purchasing power parity and current prices | Year | 1970 for most |
+| [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md) | Inflation: the change in each country’s own consumer price index | Year | 1956 for many |
+| [`get_oecd_unemployment()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_unemployment.md) | Unemployment rate, seasonally adjusted, in per cent of the labour force | Month | 1955 to 2012, by country |
+| [`get_oecd_tax()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_tax.md) | All taxes and social security contributions, in per cent of GDP | Year | 1965 for most |
 
-``` r
+### Countries and saved files
 
-une <- get_oecd_unemployment("all", start_year = 2020)
-#> The OECD has no data for New Zealand and Switzerland in this table and period.
-```
+| Function | Description |
+|----|----|
+| [`list_oecd_countries()`](https://charlescoverdale.github.io/readoecd/reference/list_oecd_countries.md) | The 38 members and their codes |
+| [`clear_oecd_cache()`](https://charlescoverdale.github.io/readoecd/reference/clear_oecd_cache.md) | Delete the files the package has saved |
 
-## Caching
+### Good to know
 
-Downloads are kept in `tools::R_user_dir("readoecd", "cache")` for 7
-days, then fetched again so that revisions come through. Set
-`options(readoecd.cache_ttl = )` to another number of hours, use
-`refresh = TRUE` to download again now, or
-[`clear_oecd_cache()`](https://charlescoverdale.github.io/readoecd/reference/clear_oecd_cache.md)
-to delete them all. The OECD allows about 60 downloads an hour.
+- **GDP is not growth.** It is at current prices, so it rises with
+  inflation. Use it to compare countries in one year
+- **Inflation is national.** Each country decides what goes into its
+  index. For the UK the OECD uses CPIH, not the headline CPI
+- **Financial years.** GDP and tax for Australia are for the year from
+  July. New Zealand’s GDP is for the year from April, and its tax for
+  the year from July. Japan’s tax is for the year from April. The World
+  Bank files the same Australian GDP one year later, so check before you
+  mix the two
+- **A figure the OECD does not have** is a row that is not there. The
+  function names the countries, gaps and breaks it finds. The United
+  States has no unemployment rate for October 2025, when a government
+  shutdown stopped the survey, and no inflation rate for 2025. The US
+  statistics office puts that year’s at 2.6 per cent, from the other
+  eleven months
+- **Unemployment** has no figures for New Zealand and Switzerland
+- **Figures change.** The latest years are often provisional. Tax
+  revenue gets a new edition late each year, which revises earlier years
+  as well
+- **Saved files.** The first call downloads a series for every country.
+  It is used for 7 days, so you are unlikely to reach the limit. Files
+  are in `tools::R_user_dir("readoecd", "cache")`, or in a folder you
+  choose with `options(readoecd.cache_dir = "path")`. To keep them
+  longer, set `options(readoecd.cache_ttl = )` to a number of hours
+- **When the OECD is down,** you get the saved copy and a warning with
+  its date. If the OECD has changed the table, you get an error that
+  says what changed
 
-## If a function stops working
+## Academic references
 
-The OECD moves its tables from time to time, and often leaves the old
-one online without updating it. A weekly test checks that every series
-here is recent and matches published figures. If you find a problem
-first, please [open an
-issue](https://github.com/charlescoverdale/readoecd/issues).
+- Deaton, A. and Heston, A. (2010). Understanding PPPs and PPP-based
+  national accounts. *American Economic Journal: Macroeconomics*, 2(4),
+  1-35. [doi:10.1257/mac.2.4.1](https://doi.org/10.1257/mac.2.4.1). How
+  purchasing power parities are made, and where comparisons between
+  countries are hazardous. Read it before you rank countries by GDP.
+- Elsby, M. W. L., Hobijn, B. and Şahin, A. (2013). Unemployment
+  dynamics in the OECD. *Review of Economics and Statistics*, 95(2),
+  530-548.
+  [doi:10.1162/REST_a_00277](https://doi.org/10.1162/REST_a_00277).
+  Looks behind the unemployment rate in fourteen OECD countries: how
+  much of its movement comes from people becoming unemployed, and how
+  much from people leaving unemployment.
+- Kleven, H. J. (2014). How can Scandinavians tax so much? *Journal of
+  Economic Perspectives*, 28(4), 77-98.
+  [doi:10.1257/jep.28.4.77](https://doi.org/10.1257/jep.28.4.77). Three
+  policies that help to explain how Scandinavian countries combine high
+  taxes with high incomes.
 
 ## Related packages
 
-| Package | Description |
+| Package | What it adds |
 |----|----|
-| [`ons`](https://github.com/charlescoverdale/ons) | UK Office for National Statistics data |
-| [`fred`](https://github.com/charlescoverdale/fred) | US Federal Reserve (FRED) data |
-| [`readecb`](https://github.com/charlescoverdale/readecb) | European Central Bank data |
-| [`comtrade`](https://github.com/charlescoverdale/comtrade) | UN Comtrade bilateral trade data |
-| [`inflationkit`](https://github.com/charlescoverdale/inflationkit) | Inflation analysis (decomposition, persistence, Phillips curve) |
-| [`inequality`](https://github.com/charlescoverdale/inequality) | Inequality and poverty measurement |
-| [`nowcast`](https://github.com/charlescoverdale/nowcast) | Economic nowcasting |
-| [`readimf`](https://github.com/charlescoverdale/readimf) | IMF data (IFS, WEO, COFER, Direction of Trade) |
+| [OECDdata](https://CRAN.R-project.org/package=OECDdata) | Search and download any OECD table |
+| [rsdmx](https://CRAN.R-project.org/package=rsdmx) | Any table from the OECD and other publishers that use the same standard |
+| [readecb](https://github.com/charlescoverdale/readecb) | Euro area data from the European Central Bank, including harmonised inflation |
+| [readimf](https://github.com/charlescoverdale/readimf) | Data from the International Monetary Fund, for countries outside the OECD too |
+| [fred](https://github.com/charlescoverdale/fred) | US and international series from the Federal Reserve Bank of St. Louis |
+| [ons](https://github.com/charlescoverdale/ons) | More detail for the UK, from the Office for National Statistics |
+| [ato](https://github.com/charlescoverdale/ato) | Tax statistics for Australia |
+
+## Licence
+
+The package is under the MIT licence. The data belong to the OECD, and
+its [terms and
+conditions](https://www.oecd.org/en/about/terms-conditions.html) apply.
+In general you may use the data for any purpose if you cite the source,
+for example:
+
+> OECD (2026), “Revenue Statistics in OECD member countries -
+> Comparative tax revenues”, OECD Data Explorer,
+> <https://data-explorer.oecd.org> (accessed on 28 December 2026).
+
+This package is not made or endorsed by the OECD. Please report problems
+at [GitHub Issues](https://github.com/charlescoverdale/readoecd/issues).
 
 ## Keywords
 
-OECD, SDMX, international economic data, GDP, inflation, unemployment,
-tax, education, health, inequality, productivity, OECD Data Explorer,
-open data, cross-country comparison, R package
-
-## License
-
-MIT
+OECD, SDMX, OECD Data Explorer, GDP, purchasing power parity, inflation,
+CPI, unemployment rate, tax revenue, tax-to-GDP ratio, cross-country
+comparison, international statistics

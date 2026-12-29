@@ -35,29 +35,75 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="readoecd-development-version">readoecd (development version)<a class="anchor" aria-label="anchor" href="#readoecd-development-version"></a></h2>
 <div class="section level3">
+<h3 id="cut-to-six-functions-development-version">Cut to six functions<a class="anchor" aria-label="anchor" href="#cut-to-six-functions-development-version"></a></h3>
+<p>The package had 13 functions. It now does one thing: it downloads GDP, inflation, unemployment and tax revenue for the OECD’s 38 members. Fewer functions can be checked more thoroughly.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td><code>get_oecd_deficit()</code></td>
+<td>Table <code>OECD.SDD.NAD,DSD_NAAG@DF_NAAG</code>, key <code>A.GBR.B9S13.PT_B1GQ.</code>
+</td>
+</tr><tr><td><code>get_oecd_current_account()</code></td>
+<td>Table <code>OECD.SDD.TPS,DSD_BOP@DF_BOP</code>, key <code>GBR.WXD.CA.B.T.A.USD_EXC.N</code>
+</td>
+</tr><tr><td><code>get_oecd_productivity()</code></td>
+<td>Table <code>OECD.SDD.TPS,DSD_PDB@DF_PDB</code>, key <code>GBR.A.GDPHRS._T.USD_PPP_H.LR.N..PPP</code>
+</td>
+</tr><tr><td><code>get_oecd_health()</code></td>
+<td>Table <code>OECD.ELS.HD,DSD_SHA@DF_SHA</code>, key <code>GBR.A.EXP_HEALTH.PT_B1GQ._T.._T.._T...</code>
+</td>
+</tr><tr><td><code>get_oecd_education()</code></td>
+<td>Table <code>OECD.EDU.IMEP,DSD_EAG_UOE_FIN@DF_UOE_FIN_INDIC_SOURCE_NATURE</code>, key <code>GBR.EXP.ISCED11_1T8._T.INST_EDU.DIR_EXP._Z.PT_B1GQ.</code>
+</td>
+</tr><tr><td><code>get_oecd_inequality()</code></td>
+<td>Table <code>OECD.WISE.INE,DSD_WISE_IDD@DF_IDD</code>, key <code>GBR.A.INC_DISP_GINI..0_TO_1._T.METH2012..</code>
+</td>
+</tr><tr><td><code>check_oecd_api()</code></td>
+<td>Nothing: every function says so if the OECD cannot be reached</td>
+</tr></tbody></table><p>To get one of these series, put its table and key in this address. Join countries with a plus sign, as in <code>GBR+USA</code>. Each was tried for the United Kingdom in December 2026, and gives one figure a year. The Gini coefficient has two for the year in which a country changed its method, such as France in 2020: the column <code>DEFINITION</code> tells them apart.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">table</span> <span class="op">&lt;-</span> <span class="st">"OECD.SDD.NAD,DSD_NAAG@DF_NAAG"</span></span>
+<span><span class="va">key</span> <span class="op">&lt;-</span> <span class="st">"A.GBR.B9S13.PT_B1GQ."</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"https://sdmx.oecd.org/public/rest/data/"</span>, <span class="va">table</span>, <span class="st">",/"</span>, <span class="va">key</span>, <span class="st">"?format=csvfile"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The OECDdata and rsdmx packages, and the <a href="https://data-explorer.oecd.org" class="external-link">OECD Data Explorer</a>, have every other table.</p>
+</div>
+<div class="section level3">
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<p>These faults are in version 0.3.5:</p>
+<ul><li>
+<code>get_oecd_education()</code> returned many rows for each country and year, all labelled the same: every level of education, by who paid and by kind of institution. For the United Kingdom there were 128 for 2020, the last year in the table it read.</li>
+<li>
+<code>get_oecd_current_account()</code> read an old version of the table. Australia in 2022 has a surplus of USD 4,329m there, and a deficit of USD 1,410m in the current one.</li>
+<li>
+<code>get_oecd_inequality()</code> returned two values for nine cases in which a country changed its method, such as France in 2020.</li>
+<li>
+<code>get_oecd_productivity()</code> is in prices of 2020, not current prices as the help said.</li>
+<li>
+<code>get_oecd_productivity()</code> and <code>get_oecd_health()</code> downloaded far more than they kept: for productivity, 1.6 million rows for every country.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="results-that-change-development-version">Results that change<a class="anchor" aria-label="anchor" href="#results-that-change-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/get_oecd_education.html">get_oecd_education()</a></code> returned about 100 rows for each country and year, all labelled the same: public, private, total, by level and by type of spending. It now returns one figure, spending on primary to tertiary institutions from all sources, from the current edition of Education at a Glance. The table it read before stops at 2020.</p></li>
-<li><p><code><a href="../reference/get_oecd_tax.html">get_oecd_tax()</a></code> and <code><a href="../reference/get_oecd_current_account.html">get_oecd_current_account()</a></code> read editions that the OECD no longer updates. Tax revenue stopped at 2022, and older years have been revised since: Norway in 2022 is 41.9% of GDP, not 44.3%. Both now read the current edition.</p></li>
-<li><p><code><a href="../reference/get_oecd_cpi.html">get_oecd_cpi()</a></code> had nothing recent for Japan (after 2020), Chile, Costa Rica or Mexico, which now report in a second OECD table. It reads both.</p></li>
-<li><p><code><a href="../reference/get_oecd_inequality.html">get_oecd_inequality()</a></code> returned two values for some years in which a country changed its method. It now returns the current one.</p></li>
-<li><p><code><a href="../reference/get_oecd_productivity.html">get_oecd_productivity()</a></code> is in prices of 2020, not current prices as the help said. The values are unchanged. <code>unit</code> now says <code>"USD PPP per hour, 2020 prices"</code> instead of <code>"USD_PPP_H"</code>.</p></li>
+<ul><li><p><code><a href="../reference/get_oecd_tax.html">get_oecd_tax()</a></code> read a version of the table that the OECD no longer updates. It stopped at 2022, and older years have been revised since: Norway in 2022 is 41.9% of GDP, not 44.3%. It now reads the current version, which goes to 2025.</p></li>
+<li><p><code><a href="../reference/get_oecd_cpi.html">get_oecd_cpi()</a></code> had nothing recent for Japan (after 2020), Costa Rica (2021), Chile or Mexico (2023), which now report in a second OECD table. It reads both.</p></li>
+<li><p>Two names in <code><a href="../reference/list_oecd_countries.html">list_oecd_countries()</a></code> are now as the OECD writes them, and as they already were in the data: “Czechia” and “Türkiye”.</p></li>
+<li><p>If the OECD has no figures for a country you named, you get a warning that names it, with the data for the others. It was left out without a word, or, if you named no other, there was an error about the OECD having moved the table. If nothing is left, the result is a data frame with no rows and the usual columns.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="one-download-for-each-series-development-version">One download for each series<a class="anchor" aria-label="anchor" href="#one-download-for-each-series-development-version"></a></h3>
+<ul><li><p>The first call downloads a series for every country and year, and saves it for 7 days. Asking for other countries or years needs no download. Every combination of countries and years was a request of its own, and the OECD allows about 60 an hour.</p></li>
+<li><p>When you reach that limit, the error says so, and how long to wait.</p></li>
+<li><p>When the OECD cannot be reached, you get the last saved copy, with a warning that gives its date.</p></li>
+<li><p>Each reply is checked. If the OECD changes a table, renames a code or sends more than one figure for a country and year, the function stops and says what changed.</p></li>
+<li><p>You are told when a country’s latest figure is old, when there is a gap, and where the OECD marks a break in the series.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p>Naming 29 or more countries failed after the download, because the cache file’s name was too long.</p></li>
-<li><p>A country with no data gave an error about the OECD having moved the table. You now get a warning that names the country, with the data for the others. With <code>"all"</code> it is a message.</p></li>
-<li><p><code><a href="../reference/get_oecd_productivity.html">get_oecd_productivity()</a></code> and <code><a href="../reference/get_oecd_health.html">get_oecd_health()</a></code> downloaded the whole table to keep a small part of it: 1.6 million rows for productivity. Every function now asks for its own series only, and takes a second or two.</p></li>
+<ul><li><p>Naming 29 or more countries (27 for unemployment, 28 for tax) failed after the download, because the name of the saved file was too long.</p></li>
 <li><p>An empty <code>countries</code> returned every member. It is now an error, and so is a <code>start_year</code> that is not a year.</p></li>
-<li><p>If the OECD ever sends more than one figure for a country and year, the function stops and says so. It used to return them all.</p></li>
-<li><p>When the OECD refuses a request, the error gives its reason. If the OECD asks for a long wait, the function says so at once and does not sleep through it. This needs httr2 1.2.2.</p></li>
-<li><p>An interrupted download no longer leaves a damaged file in the cache, and a cache folder that cannot be written gives a warning and still returns the data.</p></li>
-<li><p><code><a href="../reference/clear_oecd_cache.html">clear_oecd_cache()</a></code> deletes only files that readoecd downloaded. If you had pointed <code>options(readoecd.cache_dir = )</code> at a folder that held your own work, it deleted every file in it. The default cache folder was never affected.</p></li>
-</ul></div>
-<div class="section level3">
-<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
-<ul><li><p>The help pages say what each figure covers. <code><a href="../reference/get_oecd_cpi.html">get_oecd_cpi()</a></code> returns each country’s own index, not a harmonised one, as the help used to claim.</p></li>
-<li><p>The README is built by running its code. Tests compare every series with figures from national statistics offices.</p></li>
-</ul></div>
+<li><p>An interrupted call no longer leaves a damaged file behind, and a folder that cannot be written gives a warning and still returns the data.</p></li>
+<li><p><code><a href="../reference/clear_oecd_cache.html">clear_oecd_cache()</a></code> deletes only files that this package saved. If you had pointed <code>options(readoecd.cache_dir = )</code> at a folder that held your own work, it deleted every file in it. The default folder was never affected.</p></li>
+<li><p>The help pages say what each figure covers. <code><a href="../reference/get_oecd_cpi.html">get_oecd_cpi()</a></code> returns each country’s own index, not a harmonised one, as the help claimed. GDP and tax for Australia and New Zealand, and tax for Japan, are for financial years.</p></li>
+</ul><p>It now needs rlang, which the error messages used before without saying so.</p>
+</div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.5" id="readoecd-035">readoecd 0.3.5<a class="anchor" aria-label="anchor" href="#readoecd-035"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
@@ -88,21 +134,21 @@
 </tr></thead><tbody><tr><td><code><a href="../reference/get_oecd_tax.html">get_oecd_tax()</a></code></td>
 <td>Dataflow gained a <code>CTRY_SPECIFIC_REVENUE</code> dimension, so the filter was one position short and returned HTTP 422</td>
 <td>Added the position</td>
-</tr><tr><td><code><a href="../reference/get_oecd_health.html">get_oecd_health()</a></code></td>
+</tr><tr><td><code>get_oecd_health()</code></td>
 <td>Requesting version 1.0 of a dataflow now at 1.1 returns no records</td>
 <td>Bumped to 1.1, and <code>PT_GDP</code> became <code>PT_B1GQ</code>
 </td>
-</tr><tr><td><code><a href="../reference/get_oecd_deficit.html">get_oecd_deficit()</a></code></td>
+</tr><tr><td><code>get_oecd_deficit()</code></td>
 <td>
 <code>CHAPTER = "_Z"</code> matched nothing</td>
 <td>Left the dimension open</td>
-</tr><tr><td><code><a href="../reference/get_oecd_current_account.html">get_oecd_current_account()</a></code></td>
+</tr><tr><td><code>get_oecd_current_account()</code></td>
 <td>
 <code>COUNTERPART_AREA</code>, <code>FS_ENTRY</code> and <code>ADJUSTMENT</code> all used <code>_Z</code>
 </td>
 <td>Now <code>WXD</code>, <code>T</code> and <code>N</code>
 </td>
-</tr><tr><td><code><a href="../reference/get_oecd_productivity.html">get_oecd_productivity()</a></code></td>
+</tr><tr><td><code>get_oecd_productivity()</code></td>
 <td>
 <code>DSD_PDB@DF_PDB_LV</code> answers HTTP 500 for every query</td>
 <td>Reads <code>DSD_PDB@DF_PDB</code> version 2.0</td>
@@ -142,24 +188,24 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="readoecd-030">readoecd 0.3.0<a class="anchor" aria-label="anchor" href="#readoecd-030"></a></h2><p class="text-muted">CRAN release: 2026-03-12</p>
 <ul><li>Added <code><a href="../reference/get_oecd_cpi.html">get_oecd_cpi()</a></code> — annual CPI inflation rate, year-on-year (OECD Prices database).</li>
-<li>Added <code><a href="../reference/get_oecd_deficit.html">get_oecd_deficit()</a></code> — general government net lending/borrowing as % of GDP (NAAG).</li>
-<li>Added <code><a href="../reference/get_oecd_inequality.html">get_oecd_inequality()</a></code> — Gini coefficient of disposable income (OECD IDD).</li>
+<li>Added <code>get_oecd_deficit()</code> — general government net lending/borrowing as % of GDP (NAAG).</li>
+<li>Added <code>get_oecd_inequality()</code> — Gini coefficient of disposable income (OECD IDD).</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="readoecd-020">readoecd 0.2.0<a class="anchor" aria-label="anchor" href="#readoecd-020"></a></h2>
 <ul><li>Added <code><a href="../reference/get_oecd_gdp.html">get_oecd_gdp()</a></code> — annual GDP at current prices (OECD National Accounts).</li>
 <li>Added <code><a href="../reference/get_oecd_tax.html">get_oecd_tax()</a></code> — total tax revenue as % of GDP (OECD Revenue Statistics).</li>
-<li>Added <code><a href="../reference/get_oecd_health.html">get_oecd_health()</a></code> — total health expenditure as % of GDP (SHA database).</li>
-<li>Added <code><a href="../reference/get_oecd_education.html">get_oecd_education()</a></code> — total education expenditure as % of GDP (EAG UOE Finance).</li>
-<li>Added <code><a href="../reference/get_oecd_productivity.html">get_oecd_productivity()</a></code> — GDP per hour worked or per capita (OECD PDB).</li>
-<li>Added <code><a href="../reference/get_oecd_current_account.html">get_oecd_current_account()</a></code> — annual current account balance in USD (OECD BOP).</li>
+<li>Added <code>get_oecd_health()</code> — total health expenditure as % of GDP (SHA database).</li>
+<li>Added <code>get_oecd_education()</code> — total education expenditure as % of GDP (EAG UOE Finance).</li>
+<li>Added <code>get_oecd_productivity()</code> — GDP per hour worked or per capita (OECD PDB).</li>
+<li>Added <code>get_oecd_current_account()</code> — annual current account balance in USD (OECD BOP).</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="readoecd-010">readoecd 0.1.0<a class="anchor" aria-label="anchor" href="#readoecd-010"></a></h2>
 <ul><li>Initial release.</li>
 <li>
 <code><a href="../reference/get_oecd_unemployment.html">get_oecd_unemployment()</a></code> — monthly unemployment rates for all 38 OECD members.</li>
-<li>Utility functions: <code><a href="../reference/list_oecd_countries.html">list_oecd_countries()</a></code>, <code><a href="../reference/check_oecd_api.html">check_oecd_api()</a></code>, <code><a href="../reference/clear_oecd_cache.html">clear_oecd_cache()</a></code>.</li>
+<li>Utility functions: <code><a href="../reference/list_oecd_countries.html">list_oecd_countries()</a></code>, <code>check_oecd_api()</code>, <code><a href="../reference/clear_oecd_cache.html">clear_oecd_cache()</a></code>.</li>
 <li>Data is downloaded from the OECD Data Explorer API on first use and cached locally.</li>
 </ul></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
