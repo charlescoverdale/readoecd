@@ -2,52 +2,59 @@
 % Please edit documentation in R/tax.R
 \name{get_oecd_tax}
 \alias{get_oecd_tax}
-\title{Get OECD tax revenue data}
+\title{Tax revenue}
 \usage{
 get_oecd_tax(countries = "all", start_year = 1990, refresh = FALSE)
 }
 \arguments{
-\item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
-nothing for a country, the function says so and returns the rest.}
+\item{countries}{Three-letter codes of OECD members, such as \code{c("AUS", "GBR")}, or
+\code{"all"}. \code{\link[=list_oecd_countries]{list_oecd_countries()}} gives the codes.}
 
-\item{start_year}{Numeric. Earliest year to include. Defaults to \code{1990}.}
+\item{start_year}{The first year to return.}
 
-\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
-exists. Defaults to \code{FALSE}.}
+\item{refresh}{\code{TRUE} downloads the figures again, even if there is a saved copy
+from the last 7 days.}
 }
 \value{
-A data frame with one row per country and year, and columns:
+A data frame with one row for each country and year, and columns:
 \describe{
-\item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name, as the OECD writes it (character)}
-\item{year}{Calendar year (integer)}
+\item{country}{Country code, ISO 3166-1 alpha-3 (character)}
+\item{country_name}{Country name in English (character)}
+\item{year}{Year (integer)}
 \item{series}{\code{"TAX_REVENUE"} (character)}
-\item{value}{Total tax revenue as a share of GDP (numeric)}
+\item{value}{Tax revenue in per cent of GDP (numeric)}
 \item{unit}{\code{"\% of GDP"} (character)}
 }
+A year with no figure has no row. If a country has none at all, or a gap, or a break
+marked by the OECD, a message or warning says so.
 }
 \description{
-Downloads (and caches) total tax revenue as a share of GDP for OECD member
-countries from the OECD Revenue Statistics database.
+Annual tax revenue of OECD countries as a share of GDP, from the OECD's Revenue
+Statistics.
 }
-\details{
-Covers every level of government and every kind of tax, including compulsory
-social security contributions. The latest year is the OECD's first estimate,
-and some countries are missing from it.
+\section{What the figures are}{
+
+All taxes, at every level of government, including compulsory social security
+contributions. National figures may count other things as taxes.
+
+The OECD publishes a new edition each December, and revises earlier years. Figures
+for the latest year are preliminary, and some countries (Australia and Japan in the
+2026 edition) have none yet. Australia's year starts in July, so 2023 is July 2023
+to June 2024.
 }
+
 \examples{
 \donttest{
 op <- options(readoecd.cache_dir = tempdir())
-tax <- try(get_oecd_tax(c("AUS", "GBR", "USA"), start_year = 2000))
-if (!inherits(tax, "try-error")) head(tax)
+tax <- try(get_oecd_tax(c("DNK", "GBR", "USA"), start_year = 2022))
+if (!inherits(tax, "try-error")) tax
 options(op)
 }
-
 }
 \seealso{
-Other fiscal:
-\code{\link[=get_oecd_deficit]{get_oecd_deficit()}}
+Other series:
+\code{\link[=get_oecd_cpi]{get_oecd_cpi()}},
+\code{\link[=get_oecd_gdp]{get_oecd_gdp()}},
+\code{\link[=get_oecd_unemployment]{get_oecd_unemployment()}}
 }
-\concept{fiscal}
+\concept{series}

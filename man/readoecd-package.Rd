@@ -4,9 +4,28 @@
 \name{readoecd-package}
 \alias{readoecd}
 \alias{readoecd-package}
-\title{readoecd: Download and Tidy Data from the 'OECD'}
+\title{Headline statistics for OECD countries}
 \description{
-Provides clean, tidy access to key economic indicators published by the 'Organisation for Economic Co-operation and Development' ('OECD'), covering GDP, CPI inflation, unemployment, tax revenue, government deficit, health expenditure, education expenditure, income inequality, labour productivity, and current account balance across all 38 'OECD' member countries. Data is downloaded from the 'OECD Data Explorer' API \url{https://data-explorer.oecd.org} on first use and cached locally for subsequent calls. Returns tidy long-format data frames ready for analysis and visualisation.
+Four of the most used series that the OECD publishes, for its 38 member
+countries. Each function returns a data frame with one row for each country and
+period:
+}
+\details{
+\itemize{
+\item \code{\link[=get_oecd_gdp]{get_oecd_gdp()}}: gross domestic product, by year
+\item \code{\link[=get_oecd_cpi]{get_oecd_cpi()}}: inflation, by year
+\item \code{\link[=get_oecd_unemployment]{get_oecd_unemployment()}}: the unemployment rate, by month
+\item \code{\link[=get_oecd_tax]{get_oecd_tax()}}: tax revenue as a share of GDP, by year
+}
+
+\code{\link[=list_oecd_countries]{list_oecd_countries()}} gives the country codes.
+
+The first call to a function downloads the whole series, for every country. It
+is saved on your computer and used for a week, and then downloaded again.
+\code{\link[=clear_oecd_cache]{clear_oecd_cache()}} deletes the saved files. If the OECD cannot be reached, the
+last saved copy is used, with a warning that gives its date.
+
+This package is not made or endorsed by the OECD.
 }
 \seealso{
 Useful links:
@@ -26,12 +45,4 @@ Authors:
 }
 
 }
-\concept{GDP}
-\concept{OECD}
-\concept{cross-country comparison}
-\concept{education}
-\concept{health}
-\concept{international economics}
-\concept{trade}
-\concept{unemployment}
 \keyword{internal}

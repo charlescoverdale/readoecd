@@ -2,57 +2,64 @@
 % Please edit documentation in R/gdp.R
 \name{get_oecd_gdp}
 \alias{get_oecd_gdp}
-\title{Get OECD GDP data}
+\title{Gross domestic product}
 \usage{
 get_oecd_gdp(countries = "all", start_year = 1990, refresh = FALSE)
 }
 \arguments{
-\item{countries}{Character vector of ISO 3166-1 alpha-3 country codes, or
-\code{"all"} for every OECD member. Defaults to \code{"all"}. Run
-\code{\link[=list_oecd_countries]{list_oecd_countries()}} to see the codes. If the OECD has
-nothing for a country, the function says so and returns the rest.}
+\item{countries}{Three-letter codes of OECD members, such as \code{c("AUS", "GBR")}, or
+\code{"all"}. \code{\link[=list_oecd_countries]{list_oecd_countries()}} gives the codes.}
 
-\item{start_year}{Numeric. Earliest year to include. Defaults to \code{1990}.}
+\item{start_year}{The first year to return.}
 
-\item{refresh}{Logical. If \code{TRUE}, download again even if a cached copy
-exists. Defaults to \code{FALSE}.}
+\item{refresh}{\code{TRUE} downloads the figures again, even if there is a saved copy
+from the last 7 days.}
 }
 \value{
-A data frame with one row per country and year, and columns:
+A data frame with one row for each country and year, and columns:
 \describe{
-\item{country}{ISO 3166-1 alpha-3 country code (character)}
-\item{country_name}{English country name, as the OECD writes it (character)}
-\item{year}{Calendar year (integer)}
+\item{country}{Country code, ISO 3166-1 alpha-3 (character)}
+\item{country_name}{Country name in English (character)}
+\item{year}{Year (integer)}
 \item{series}{\code{"GDP"} (character)}
 \item{value}{GDP in millions of US dollars (numeric)}
 \item{unit}{\code{"Millions USD PPP, current prices"} (character)}
 }
+A year with no figure has no row. If a country has none at all, or a gap, or a break
+marked by the OECD, a message or warning says so.
 }
 \description{
-Downloads (and caches) annual gross domestic product (GDP) for OECD member
-countries from the OECD National Accounts database.
+Annual GDP of OECD countries, in US dollars, from the OECD's Annual National
+Accounts.
 }
-\details{
-GDP is at current prices and converted to US dollars with purchasing power
-parities (PPPs), so countries can be compared in any one year. It includes
-inflation, so it is not a measure of real growth.
+\section{What the figures are}{
+
+Amounts in national currency are turned into dollars with purchasing power parities
+(PPPs), which allow for the difference in price levels between countries. That makes
+the size of economies comparable within one year. The figures are at current prices,
+so growth from one year to the next includes inflation. For real growth, use a
+volume series.
+
+Most countries report calendar years. Australia's year starts in July, so 2023 is
+July 2023 to June 2024. New Zealand's starts in April. The World Bank files that
+Australian year under 2024.
+
+For many countries, figures before 1995 are the OECD's estimates. The latest years
+are often provisional and are revised later.
 }
+
 \examples{
 \donttest{
 op <- options(readoecd.cache_dir = tempdir())
 gdp <- try(get_oecd_gdp(c("AUS", "GBR", "USA"), start_year = 2010))
-if (!inherits(gdp, "try-error")) {
-  # The latest year, largest first
-  latest <- gdp[gdp$year == max(gdp$year), ]
-  latest[order(-latest$value), c("country_name", "year", "value")]
-}
+if (!inherits(gdp, "try-error")) tail(gdp)
 options(op)
 }
-
 }
 \seealso{
-Other economic indicators:
+Other series:
 \code{\link[=get_oecd_cpi]{get_oecd_cpi()}},
+\code{\link[=get_oecd_tax]{get_oecd_tax()}},
 \code{\link[=get_oecd_unemployment]{get_oecd_unemployment()}}
 }
-\concept{economic indicators}
+\concept{series}

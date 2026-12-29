@@ -1,78 +1,52 @@
-# Consumer prices. The key is the same in both tables:
-# REF_AREA . FREQ . METHODOLOGY . MEASURE . UNIT_MEASURE . EXPENDITURE .
-# ADJUSTMENT . TRANSFORMATION. N is each country's own index (HICP is the
-# harmonised one), _T all items and GY the change on a year earlier.
-#
-# Countries are moving from the COICOP 1999 classification of spending to COICOP
-# 2018. Some report only on the new one now, so their rows stop part way in the
-# old table (Japan in 2020, Chile and Mexico in 2023). Others are only in the
-# old table (Germany, the United Kingdom, the United States).
-
-#' Get OECD CPI inflation data
+#' Consumer price inflation
 #'
-#' Downloads (and caches) annual consumer price inflation for OECD member
-#' countries from the OECD Prices database.
+#' Annual inflation in OECD countries: the change in the average consumer price index
+#' (CPI) on the year before, for all items.
 #'
-#' Returns the change on a year earlier in each country's own Consumer Price
-#' Index, for all items. National indices differ in what they cover. For the
-#' United Kingdom the OECD uses CPIH, which includes owner occupiers' housing
-#' costs: 7.9% in 2022, where the headline CPI rose 9.1%. For inflation measured
-#' the same way in every European country, use the harmonised index (HICP), for
-#' example `ecb_hicp()` in the \pkg{readecb} package.
+#' @section What the figures are:
+#' Each country's figure comes from its own national index, and national indices differ
+#' in what they cover. For the United Kingdom the OECD uses CPIH, which includes the
+#' costs of owning a home: 7.9% in 2022, when the headline CPI rose 9.1%. For
+#' inflation measured in the same way in every European country, use the harmonised
+#' index (HICP), for example with `ecb_hicp()` in the \pkg{readecb} package.
 #'
-#' The OECD has two tables, because countries are moving to a new classification
-#' of spending (COICOP 2018). This function uses the older table where it has a
-#' value, and the newer one for the years it lacks.
+#' The OECD has two tables, because countries are moving to a new classification of
+#' spending (COICOP 2018). Japan, Mexico, Chile and Costa Rica have recent figures in
+#' the new table only. Germany, the United Kingdom, the United States and others are in the
+#' old one only. This function reads both, and takes the old table's figure where there
+#' are two. They rarely differ by more than 0.1.
 #'
-#' A year is missing if the OECD gives no average for it. That is so for the
-#' United States in 2025, where no CPI was published for October.
+#' The United States has no figure for 2025, because no index was published for October
+#' that year.
 #'
-#' @param countries Character vector of ISO 3166-1 alpha-3 country codes, or
-#'   `"all"` for every OECD member. Defaults to `"all"`. Run
-#'   [list_oecd_countries()] to see the codes. If the OECD has
-#'   nothing for a country, the function says so and returns the rest.
-#' @param start_year Numeric. Earliest year to include. Defaults to `1990`.
-#' @param refresh Logical. If `TRUE`, download again even if a cached copy
-#'   exists. Defaults to `FALSE`.
+#' @inheritParams get_oecd_gdp
 #'
-#' @return A data frame with one row per country and year, and columns:
+#' @return A data frame with one row for each country and year, and columns:
 #' \describe{
-#'   \item{country}{ISO 3166-1 alpha-3 country code (character)}
-#'   \item{country_name}{English country name, as the OECD writes it (character)}
+#'   \item{country}{Country code, ISO 3166-1 alpha-3 (character)}
+#'   \item{country_name}{Country name in English (character)}
 #'   \item{year}{Calendar year (integer)}
 #'   \item{series}{`"CPI_INFLATION"` (character)}
-#'   \item{value}{Annual CPI inflation rate (numeric)}
+#'   \item{value}{Change on the year before, in per cent (numeric)}
 #'   \item{unit}{`"% change, year-on-year"` (character)}
 #' }
+#' A year with no figure has no row. If a country has none at all, or a gap, or a break
+#' marked by the OECD, a message or warning says so.
 #'
 #' @examples
 #' \donttest{
 #' op <- options(readoecd.cache_dir = tempdir())
-#' cpi <- try(get_oecd_cpi(c("AUS", "GBR", "USA"), start_year = 2000))
+#' cpi <- try(get_oecd_cpi(c("AUS", "GBR", "USA"), start_year = 2020))
 #' if (!inherits(cpi, "try-error")) head(cpi)
 #' options(op)
 #' }
-#'
-#' @family economic indicators
+#' @family series
 #' @export
 get_oecd_cpi <- function(countries = "all", start_year = 1990, refresh = FALSE) {
-  countries  <- validate_countries(countries)
-  start_year <- validate_start_year(start_year)
-  key <- "COUNTRIES.A.N.CPI.PA._T.N.GY"
-  old <- oecd_fetch("OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0", key,
-                    "cpi", countries, start_year, refresh)
-  new <- oecd_fetch("OECD.SDD.TPS,DSD_PRICES_COICOP2018@DF_PRICES_C2018_ALL,1.0", key,
-                    "cpi", countries, start_year, refresh)
-  oecd_result(cpi_join(old, new), countries, "CPI_INFLATION", "% change, year-on-year")
-}
-
-# Rows of the old table, then those of the new one for the countries and years
-# that the old one lacks.
-cpi_join <- function(old, new) {
-  if (is.null(old) || is.null(new)) return(if (is.null(old)) new else old)
-  keep <- c("REF_AREA", "Reference area", "TIME_PERIOD", "OBS_VALUE")
-  old <- old[!is.na(old$OBS_VALUE), keep]
-  new <- new[keep]
-  id <- function(d) paste(d$REF_AREA, d$TIME_PERIOD)
-  rbind(old, new[!id(new) %in% id(old), ])
+  asked <- check_request(countries, start_year, refresh)
+  old <- oecd_table("cpi_1999", refresh)
+  new <- oecd_table("cpi_2018", refresh)
+  # Growth rates, so nothing has to be spliced where one table takes over
+  new <- new[!paste(new$country, new$period) %in% paste(old$country, old$period), ]
+  oecd_result(rbind(old, new), asked, "CPI_INFLATION", "% change, year-on-year")
 }

@@ -1,51 +1,41 @@
-# Revenue Statistics. Key:
-# REF_AREA . MEASURE . SECTOR . STANDARD_REVENUE . CTRY_SPECIFIC_REVENUE .
-# UNIT_MEASURE . FREQ. S13 is general government and _T total tax revenue. Other
-# totals (T_AA cash, T_AB accrual, T_GROSS, T_NET) are not the headline series.
-# The OECD leaves old versions of this table online: 1.0 stops at 2022.
-
-#' Get OECD tax revenue data
+#' Tax revenue
 #'
-#' Downloads (and caches) total tax revenue as a share of GDP for OECD member
-#' countries from the OECD Revenue Statistics database.
+#' Annual tax revenue of OECD countries as a share of GDP, from the OECD's Revenue
+#' Statistics.
 #'
-#' Covers every level of government and every kind of tax, including compulsory
-#' social security contributions. The latest year is the OECD's first estimate,
-#' and some countries are missing from it.
+#' @section What the figures are:
+#' All taxes, at every level of government, including compulsory social security
+#' contributions. National figures may count other things as taxes.
 #'
-#' @param countries Character vector of ISO 3166-1 alpha-3 country codes, or
-#'   `"all"` for every OECD member. Defaults to `"all"`. Run
-#'   [list_oecd_countries()] to see the codes. If the OECD has
-#'   nothing for a country, the function says so and returns the rest.
-#' @param start_year Numeric. Earliest year to include. Defaults to `1990`.
-#' @param refresh Logical. If `TRUE`, download again even if a cached copy
-#'   exists. Defaults to `FALSE`.
+#' The OECD publishes a new edition each December, and revises earlier years. Figures
+#' for the latest year are preliminary, and some countries (Australia and Japan in the
+#' 2026 edition) have none yet. Australia's year starts in July, so 2023 is July 2023
+#' to June 2024.
 #'
-#' @return A data frame with one row per country and year, and columns:
+#' @inheritParams get_oecd_gdp
+#'
+#' @return A data frame with one row for each country and year, and columns:
 #' \describe{
-#'   \item{country}{ISO 3166-1 alpha-3 country code (character)}
-#'   \item{country_name}{English country name, as the OECD writes it (character)}
-#'   \item{year}{Calendar year (integer)}
+#'   \item{country}{Country code, ISO 3166-1 alpha-3 (character)}
+#'   \item{country_name}{Country name in English (character)}
+#'   \item{year}{Year (integer)}
 #'   \item{series}{`"TAX_REVENUE"` (character)}
-#'   \item{value}{Total tax revenue as a share of GDP (numeric)}
+#'   \item{value}{Tax revenue in per cent of GDP (numeric)}
 #'   \item{unit}{`"% of GDP"` (character)}
 #' }
+#' A year with no figure has no row. If a country has none at all, or a gap, or a break
+#' marked by the OECD, a message or warning says so.
 #'
 #' @examples
 #' \donttest{
 #' op <- options(readoecd.cache_dir = tempdir())
-#' tax <- try(get_oecd_tax(c("AUS", "GBR", "USA"), start_year = 2000))
-#' if (!inherits(tax, "try-error")) head(tax)
+#' tax <- try(get_oecd_tax(c("DNK", "GBR", "USA"), start_year = 2022))
+#' if (!inherits(tax, "try-error")) tax
 #' options(op)
 #' }
-#'
-#' @family fiscal
+#' @family series
 #' @export
 get_oecd_tax <- function(countries = "all", start_year = 1990, refresh = FALSE) {
-  countries  <- validate_countries(countries)
-  start_year <- validate_start_year(start_year)
-  df <- oecd_fetch("OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,2.0",
-                   "COUNTRIES.TAX_REV.S13._T._T.PT_B1GQ.A",
-                   "tax", countries, start_year, refresh)
-  oecd_result(df, countries, "TAX_REVENUE", "% of GDP")
+  asked <- check_request(countries, start_year, refresh)
+  oecd_result(oecd_table("tax", refresh), asked, "TAX_REVENUE", "% of GDP")
 }
