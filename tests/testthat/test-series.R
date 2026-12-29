@@ -1,7 +1,7 @@
 test_that("GDP is what the OECD and others publish", {
   local_oecd()
   x <- quiet(get_oecd_gdp(start_year = 2020))
-  expect_named(x, c("country", "country_name", "year", "series", "value", "unit"))
+  expect_named(x, c("country", "country_name", "year", "series", "value", "unit", "status"))
   expect_equal(unique(x$unit), "Millions USD PPP, current prices")
   # US GDP in dollars, from the World Bank: 21.4 and 26.1 trillion
   expect_equal(round(at(x, "USA", 2020) / 1e6, 1), 21.4)
@@ -34,7 +34,7 @@ test_that("inflation joins two tables, and the old one comes first", {
 test_that("unemployment is what each statistics office publishes", {
   local_oecd()
   x <- quiet(get_oecd_unemployment(c("DEU", "GBR", "USA"), start_year = 2020))
-  expect_named(x, c("country", "country_name", "period", "series", "value", "unit"))
+  expect_named(x, c("country", "country_name", "period", "series", "value", "unit", "status"))
   expect_equal(at(x, "USA", "2020-04"), 14.8)  # Bureau of Labor Statistics
   expect_equal(at(x, "GBR", "2020-11"), 5.3)   # Office for National Statistics
   expect_equal(at(x, "DEU", "2026-10"), 4.1)   # Eurostat
@@ -95,6 +95,26 @@ test_that("gaps, breaks and old figures are pointed out", {
   expect_warning(quiet(get_oecd_unemployment("TUR")), "old for T\u00fcrkiye \\(2014-03\\)", class = "readoecd_warning_old")
   local_oecd(date = as.Date("2028-02-01"))
   expect_warning(quiet(get_oecd_gdp(c("CRI", "DEU"))), "old for Costa Rica \\(2024\\)\\.")
+})
+
+test_that("countries that stop early, and estimates, are pointed out", {
+  local_oecd()
+  # The US has no inflation rate for 2025, because of the shutdown
+  expect_message(x <- get_oecd_cpi(c("USA", "GBR"), 2024), "Most countries' figures go up to 2025.*stop earlier for United States \\(2024\\)") |> quiet()
+  expect_equal(x$year, c(2024, 2025, 2024))
+  expect_message(get_oecd_gdp("CRI", 2023), "earlier for Costa Rica \\(2024\\)") |> quiet()
+  expect_message(get_oecd_tax(c("AUS", "GBR"), 2024), "earlier for Australia \\(2024\\)") |> quiet()
+  expect_no_message(get_oecd_gdp(c("DEU", "USA"), 2023), message = "Most countries")
+  # Months: the UK's figure comes out a month or two after others, which is as usual
+  expect_no_message(get_oecd_unemployment(c("DEU", "GBR"), 2025), message = "Most countries")
+  # One country ahead of the rest
+  asked <- list(codes = c("DEU", "GBR"), start = 2024L, named = TRUE)
+  x <- data.frame(country = c("DEU", "GBR"), period = c("2026", "2025"), status = "A")
+  expect_message(say_missing(x, asked, c(DEU = "2026", GBR = "2025"), "2025"), "go on longer for Germany \\(2026\\)")
+
+  x <- suppressWarnings(quiet(get_oecd_unemployment(start_year = 2010)))
+  expect_true(all(x$status %in% c(NA, "break", "estimated", "provisional")))
+  expect_true(all(c("break", NA) %in% x$status))
 })
 
 test_that("wrong input stops with the name of the argument, before any download", {

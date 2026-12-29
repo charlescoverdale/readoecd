@@ -140,7 +140,9 @@ Of these four, mainly in the United States. The rate went from 3.5 per
 cent in February 2020 to 14.8 in April. In Germany, Japan and the United
 Kingdom, where governments paid firms to keep people on, it rose by 0.6
 to 1.2 points that year. Costa Rica, Colombia and Canada, which are not
-in the chart, had jumps of 8 to 12 points.
+in the chart, had jumps of 8 to 12 points. (The figures for the United
+Kingdom and Costa Rica are averages of three months, which makes a jump
+smaller.)
 
 ### 2. Who had the most inflation?
 
@@ -251,15 +253,19 @@ and `refresh = TRUE` to download the figures again.
 - **Financial years.** GDP and tax for Australia are for the year from
   July. New Zealand’s GDP is for the year from April, and its tax for
   the year from July. Japan’s tax is for the year from April. The World
-  Bank files the same Australian GDP one year later, so check before you
-  mix the two
+  Bank files that Australian year under the next one, and its figure in
+  dollars is not quite the same, so check before you mix the two
 - **A figure the OECD does not have** is a row that is not there. The
-  function names the countries, gaps and breaks it finds. The United
-  States has no unemployment rate for October 2025, when a government
-  shutdown stopped the survey, and no inflation rate for 2025. The US
-  statistics office puts that year’s at 2.6 per cent, from the other
-  eleven months
-- **Unemployment** has no figures for New Zealand and Switzerland
+  function names the countries that have none or that stop early, and
+  the gaps and breaks it finds. The United States has no unemployment
+  rate for October 2025, when a government shutdown stopped the survey,
+  and no inflation rate for 2025. The US statistics office puts that
+  year’s at 2.6 per cent, from the other eleven months
+- **Estimates.** The column `status` says which figures the OECD marks
+  as estimated or provisional
+- **Unemployment** has no figures for New Zealand and Switzerland. Those
+  for the United Kingdom, Chile and Costa Rica are averages of three
+  months
 - **Figures change.** The latest years are often provisional. Tax
   revenue gets a new edition late each year, which revises earlier years
   as well

@@ -30,6 +30,8 @@
 #'   \item{series}{`"CPI_INFLATION"` (character)}
 #'   \item{value}{Change on the year before, in per cent (numeric)}
 #'   \item{unit}{`"% change, year-on-year"` (character)}
+#'   \item{status}{`NA`, or the OECD's mark on the figure: `"estimated"`, `"provisional"`,
+#'     `"break"` or `"low reliability"` (character)}
 #' }
 #' A year with no figure has no row. If a country has none at all, or a gap, or a break
 #' marked by the OECD, a message or warning says so.

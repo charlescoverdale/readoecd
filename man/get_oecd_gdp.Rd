@@ -24,6 +24,8 @@ A data frame with one row for each country and year, and columns:
 \item{series}{\code{"GDP"} (character)}
 \item{value}{GDP in millions of US dollars (numeric)}
 \item{unit}{\code{"Millions USD PPP, current prices"} (character)}
+\item{status}{\code{NA}, or the OECD's mark on the figure: \code{"estimated"}, \code{"provisional"},
+\code{"break"} or \code{"low reliability"} (character)}
 }
 A year with no figure has no row. If a country has none at all, or a gap, or a break
 marked by the OECD, a message or warning says so.
@@ -42,7 +44,7 @@ volume series.
 
 Most countries report calendar years. Australia's year starts in July, so 2023 is
 July 2023 to June 2024. New Zealand's starts in April. The World Bank files that
-Australian year under 2024.
+Australian year under 2024, and its figure in dollars is not quite the same.
 
 For many countries, figures before 1995 are the OECD's estimates. The latest years
 are often provisional and are revised later.

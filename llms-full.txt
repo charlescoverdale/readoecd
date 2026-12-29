@@ -67,6 +67,7 @@ A data frame with one row for each country and year, and columns:
 - `series`: `"CPI_INFLATION"` (character)
 - `value`: Change on the year before, in per cent (numeric)
 - `unit`: `"% change, year-on-year"` (character)
+- `status`: `NA`, or the OECD's mark on the figure: `"estimated"`, `"provisional"`, `"break"` or `"low reliability"` (character)
 
 A year with no figure has no row. If a country has none at all, or a gap, or a break marked by the OECD, a message or warning says so.
 
@@ -109,6 +110,7 @@ A data frame with one row for each country and year, and columns:
 - `series`: `"GDP"` (character)
 - `value`: GDP in millions of US dollars (numeric)
 - `unit`: `"Millions USD PPP, current prices"` (character)
+- `status`: `NA`, or the OECD's mark on the figure: `"estimated"`, `"provisional"`, `"break"` or `"low reliability"` (character)
 
 A year with no figure has no row. If a country has none at all, or a gap, or a break marked by the OECD, a message or warning says so.
 
@@ -151,6 +153,7 @@ A data frame with one row for each country and year, and columns:
 - `series`: `"TAX_REVENUE"` (character)
 - `value`: Tax revenue in per cent of GDP (numeric)
 - `unit`: `"% of GDP"` (character)
+- `status`: `NA`, or the OECD's mark on the figure: `"estimated"`, `"provisional"`, `"break"` or `"low reliability"` (character)
 
 A year with no figure has no row. If a country has none at all, or a gap, or a break marked by the OECD, a message or warning says so.
 
@@ -193,6 +196,7 @@ A data frame with one row for each country and month, and columns:
 - `series`: `"Unemployment rate"` (character)
 - `value`: Unemployment rate in per cent (numeric)
 - `unit`: `"% of labour force"` (character)
+- `status`: `NA`, or the OECD's mark on the figure: `"estimated"`, `"provisional"`, `"break"` or `"low reliability"` (character)
 
 A month with no figure has no row. If a country has none at all, or a gap, or a break marked by the OECD, a message or warning says so.
 

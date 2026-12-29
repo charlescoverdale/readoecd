@@ -24,6 +24,8 @@ A data frame with one row for each country and year, and columns:
 \item{series}{\code{"TAX_REVENUE"} (character)}
 \item{value}{Tax revenue in per cent of GDP (numeric)}
 \item{unit}{\code{"\% of GDP"} (character)}
+\item{status}{\code{NA}, or the OECD's mark on the figure: \code{"estimated"}, \code{"provisional"},
+\code{"break"} or \code{"low reliability"} (character)}
 }
 A year with no figure has no row. If a country has none at all, or a gap, or a break
 marked by the OECD, a message or warning says so.

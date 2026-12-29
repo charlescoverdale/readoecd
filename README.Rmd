@@ -136,7 +136,7 @@ stopifnot(setequal(names(jump)[jump > 5], c("CAN", "COL", "CRI", "USA")))
 jump <- range(jump[c("CAN", "COL", "CRI")])
 ```
 
-Of these four, mainly in the United States. The rate went from `r fmt(at(jobs, "USA", "2020-02"), 1)` per cent in February 2020 to `r fmt(us_peak$value, 1)` in April. In Germany, Japan and the United Kingdom, where governments paid firms to keep people on, it rose by `r fmt(min(rise("DEU"), rise("GBR"), rise("JPN")), 1)` to `r fmt(max(rise("DEU"), rise("GBR"), rise("JPN")), 1)` points that year. Costa Rica, Colombia and Canada, which are not in the chart, had jumps of `r fmt(jump[1])` to `r fmt(jump[2])` points.
+Of these four, mainly in the United States. The rate went from `r fmt(at(jobs, "USA", "2020-02"), 1)` per cent in February 2020 to `r fmt(us_peak$value, 1)` in April. In Germany, Japan and the United Kingdom, where governments paid firms to keep people on, it rose by `r fmt(min(rise("DEU"), rise("GBR"), rise("JPN")), 1)` to `r fmt(max(rise("DEU"), rise("GBR"), rise("JPN")), 1)` points that year. Costa Rica, Colombia and Canada, which are not in the chart, had jumps of `r fmt(jump[1])` to `r fmt(jump[2])` points. (The figures for the United Kingdom and Costa Rica are averages of three months, which makes a jump smaller.)
 
 ### 2. Who had the most inflation?
 
@@ -243,9 +243,10 @@ stopifnot(sum(first(get_oecd_gdp) <= 1970) > 19, sum(first(get_oecd_cpi) <= 1956
 
 - **GDP is not growth.** It is at current prices, so it rises with inflation. Use it to compare countries in one year
 - **Inflation is national.** Each country decides what goes into its index. For the UK the OECD uses CPIH, not the headline CPI
-- **Financial years.** GDP and tax for Australia are for the year from July. New Zealand's GDP is for the year from April, and its tax for the year from July. Japan's tax is for the year from April. The World Bank files the same Australian GDP one year later, so check before you mix the two
-- **A figure the OECD does not have** is a row that is not there. The function names the countries, gaps and breaks it finds. The United States has no unemployment rate for October 2025, when a government shutdown stopped the survey, and no inflation rate for 2025. The US statistics office puts that year's at 2.6 per cent, from the other eleven months
-- **Unemployment** has no figures for New Zealand and Switzerland
+- **Financial years.** GDP and tax for Australia are for the year from July. New Zealand's GDP is for the year from April, and its tax for the year from July. Japan's tax is for the year from April. The World Bank files that Australian year under the next one, and its figure in dollars is not quite the same, so check before you mix the two
+- **A figure the OECD does not have** is a row that is not there. The function names the countries that have none or that stop early, and the gaps and breaks it finds. The United States has no unemployment rate for October 2025, when a government shutdown stopped the survey, and no inflation rate for 2025. The US statistics office puts that year's at 2.6 per cent, from the other eleven months
+- **Estimates.** The column `status` says which figures the OECD marks as estimated or provisional
+- **Unemployment** has no figures for New Zealand and Switzerland. Those for the United Kingdom, Chile and Costa Rica are averages of three months
 - **Figures change.** The latest years are often provisional. Tax revenue gets a new edition late each year, which revises earlier years as well
 - **Saved files.** The first call downloads a series for every country. It is used for 7 days, so you are unlikely to reach the limit. Files are in `tools::R_user_dir("readoecd", "cache")`, or in a folder you choose with `options(readoecd.cache_dir = "path")`. To keep them longer, set `options(readoecd.cache_ttl = )` to a number of hours
 - **When the OECD is down,** you get the saved copy and a warning with its date. If the OECD has changed the table, you get an error that says what changed

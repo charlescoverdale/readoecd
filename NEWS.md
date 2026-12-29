@@ -1,5 +1,15 @@
 # readoecd (development version)
 
+## Countries that stop early, and estimates
+
+* A message names the countries whose figures stop before most others, such as the United
+  States, whose inflation has no figure for 2025. Taking the last row of each country
+  would otherwise mix two years without a word.
+* The result has a new last column, `status`, with the OECD's marks: `"estimated"`,
+  `"provisional"`, `"break"` or `"low reliability"`, and `NA` for an ordinary figure.
+* The help of `get_oecd_unemployment()` says that the figures for Chile and Costa Rica are
+  averages of three months. It said so for the United Kingdom only.
+
 ## Cut to six functions
 
 The package had 13 functions. It now does one thing: it downloads GDP, inflation,

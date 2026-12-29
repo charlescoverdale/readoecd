@@ -9,13 +9,16 @@
 #' @noRd
 oecd_result <- function(x, asked, series, unit, period = "year") {
   members <- list_oecd_countries()
+  x <- x[x$country %in% members$iso3, , drop = FALSE]
+  ends <- sort(as.vector(tapply(x$period, x$country, max)))
+  usual <- ends[ceiling(length(ends) / 2)]
   x <- x[x$country %in% asked$codes, , drop = FALSE]
   x <- x[order(x$country, x$period), , drop = FALSE]
   last <- tapply(x$period, x$country, max)
   x <- x[as.integer(substr(x$period, 1L, 4L)) >= asked$start, , drop = FALSE]
   rownames(x) <- NULL
 
-  say_missing(x, asked, last)
+  say_missing(x, asked, last, usual)
   say_breaks(x)
 
   out <- data.frame(
@@ -25,11 +28,15 @@ oecd_result <- function(x, asked, series, unit, period = "year") {
     series       = rep_len(series, nrow(x)),
     value        = x$value,
     unit         = rep_len(unit, nrow(x)),
+    status       = unname(STATUS[x$status]),
     stringsAsFactors = FALSE
   )
   names(out)[3L] <- period
   out
 }
+
+# The OECD's marks on a figure, in words. "A" is an ordinary one, and stays NA.
+STATUS <- c(B = "break", E = "estimated", F = "forecast", P = "provisional", U = "low reliability")
 
 # "Japan (2020)", for codes and something to say about each
 label <- function(codes, what = NULL) {
@@ -45,10 +52,11 @@ steps <- function(period) {
   n
 }
 
-#' Say which countries have no figures, or old ones, and where there are gaps
-#' @param last The last period in the whole table, by country code.
+#' Say which countries have no figures, or stop early, and where there are gaps
+#' @param last The last period in the whole table, for each country asked for.
+#' @param usual The last period of the middle one of all the members.
 #' @noRd
-say_missing <- function(x, asked, last) {
+say_missing <- function(x, asked, last, usual) {
   absent <- setdiff(asked$codes, names(last))
   early <- setdiff(names(last), x$country)
   lines <- c(
@@ -77,6 +85,20 @@ say_missing <- function(x, asked, last) {
       "The latest figures are old for {label(old, last[old])}.",
       "i" = "The OECD may have moved them to another table. Look for a new version of this package."
     ), class = "readoecd_warning_old", call = NULL)
+  }
+
+  # Countries that stop before most others in the table, or go on after them. Taking
+  # the last row of each would then mix years. Months differ by two or three as a rule.
+  behind <- if (length(last)) steps(usual) - steps(last)
+  slack <- if (any(nchar(usual) > 4L)) 3L else 0L
+  early <- setdiff(names(last)[behind > slack], old)
+  late <- names(last)[behind < -slack]
+  if (length(early) || length(late)) {
+    cli::cli_inform(c(
+      "Most countries' figures go up to {usual}.",
+      if (length(early)) "They stop earlier for {label(early, last[early])}.",
+      if (length(late)) "They go on longer for {label(late, last[late])}."
+    ))
   }
 
   n <- nrow(x)
