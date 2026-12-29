@@ -60,13 +60,13 @@ gdp <- read.csv(url)
 gdp <- get_oecd_gdp(c("DNK", "GBR", "USA"))
 ```
 
-Other packages on CRAN can read any OECD table. For anything beyond the four series here, use one of these:
+Other packages can read any OECD table:
 
 - [OECDdata](https://CRAN.R-project.org/package=OECDdata) by Alek Rutkowski is new (October 2026). It searches the catalogue, lists the codes of a table and downloads it
 - [rsdmx](https://CRAN.R-project.org/package=rsdmx) by Emmanuel Blondel reads the OECD, Eurostat, the ECB and many others. You give it the address
-- [OECD](https://CRAN.R-project.org/package=OECD) by Eric Persson was written for the old service. The OECD now passes the CRAN version's requests to the new service without the filter: on 28 December 2026, asking for Australia's GDP returned every country, and much more than GDP. The version on [GitHub](https://github.com/expersso/OECD) uses the new service
+- [OECD](https://CRAN.R-project.org/package=OECD) by Eric Persson has been around the longest. Use the version on [GitHub](https://github.com/expersso/OECD), which works with the OECD's new service
 
-With all three, choosing the table and the codes is up to you.
+We built `readoecd` for the four series that people need most often: GDP, inflation, unemployment and tax revenue. You give it the countries and the years, and it finds the table and the codes for you.
 
 ## Installation
 
