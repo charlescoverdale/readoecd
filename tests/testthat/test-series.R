@@ -3,7 +3,7 @@ test_that("GDP is what the OECD and others publish", {
   x <- quiet(get_oecd_gdp(start_year = 2020))
   expect_named(x, c("country", "country_name", "year", "series", "value", "unit"))
   expect_equal(unique(x$unit), "Millions USD PPP, current prices")
-  # US GDP in dollars, from the Bureau of Economic Analysis: 21.4 and 26.0 trillion
+  # US GDP in dollars, from the World Bank: 21.4 and 26.1 trillion
   expect_equal(round(at(x, "USA", 2020) / 1e6, 1), 21.4)
   expect_equal(round(at(x, "USA", 2022) / 1e6, 1), 26.1)
   # World Bank, GDP at PPP in current international dollars, 2024

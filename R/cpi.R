@@ -16,8 +16,9 @@
 #' old one only. This function reads both, and takes the old table's figure where there
 #' are two. They rarely differ by more than 0.1.
 #'
-#' The United States has no figure for 2025, because no index was published for October
-#' that year.
+#' The OECD has no figure for the United States for 2025, because no index was published
+#' for October that year. The Bureau of Labor Statistics does have an average, from the
+#' other eleven months: it is 2.6% higher than in 2024.
 #'
 #' @inheritParams get_oecd_gdp
 #'

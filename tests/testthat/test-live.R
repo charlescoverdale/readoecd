@@ -14,7 +14,7 @@ years_old <- function(x) this_year - stats::median(tapply(x$year, x$country, max
 
 test_that("GDP", {
   x <- live(get_oecd_gdp, 38)
-  # Bureau of Economic Analysis: USD 15.0 trillion in 2010
+  # World Bank: USD 15.0 trillion in 2010
   expect_equal(at(x, "USA", 2010) / 1e6, 15.0, tolerance = 0.02)
   expect_lte(years_old(x), 2)
 })

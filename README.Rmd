@@ -21,7 +21,10 @@ catalogue <- readLines(paste0(api, "dataflow/all/all/latest?detail=allstubs"), w
 tables <- sum(lengths(regmatches(catalogue, gregexpr("<structure:Dataflow ", catalogue, fixed = TRUE))))
 old_tax <- read.csv(paste0(api, "data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,1.0/",
                            "NOR.TAX_REV.S13._T._T.PT_B1GQ.A?startPeriod=2015&format=csvfile"))
-stopifnot(tables > 1000, max(old_tax$TIME_PERIOD) == 2022)
+# Every figure for Denmark's GDP in one year
+one_year <- read.csv(paste0(api, "data/OECD.SDD.NAD,DSD_NAMAIN10@DF_TABLE1,/",
+                            "A.DNK...B1GQ.......?startPeriod=2024&endPeriod=2024&format=csvfile"))
+stopifnot(tables > 1000, max(old_tax$TIME_PERIOD) == 2022, length(unique(one_year$UNIT_MEASURE)) == 5)
 
 # Japan in the old table of consumer prices
 japan <- suppressMessages(readoecd:::oecd_table("cpi_1999", FALSE))
@@ -42,12 +45,12 @@ Download GDP, inflation, unemployment and tax revenue for the 38 countries of th
 
 ## The OECD makes countries comparable. Getting at the numbers is the hard part.
 
-The Organisation for Economic Co-operation and Development (OECD) is a club of 38 mostly rich countries, based in Paris. Its members use it to compare notes on policy. To do that it needs numbers that can be compared, which is more than any one national statistics office can offer: one definition of unemployment, GDP in dollars that allow for differences in prices, social security counted as a tax in every country. When you read that Danes pay more tax than Americans, the figure usually comes from here.
+The Organisation for Economic Co-operation and Development (OECD) is a club of 38 mostly rich countries, based in Paris. Its members use it to compare notes on policy. To do that it needs numbers that can be compared, which is more than any one national statistics office can offer: one definition of unemployment, GDP in dollars that allow for differences in prices, social security counted as a tax in every country. When you read that Danes pay more tax than Americans, the figure often comes from here.
 
-In 2024 the OECD closed its old data service and opened a new one. Everything is in it, and that is the trouble. To find out how large Denmark's economy is, you have to get past this:
+In 2024 the OECD replaced its data service with a new one. Everything is in it, and that is the trouble. To find out how large Denmark's economy is, you have to get past this:
 
 - **There are `r fmt(tables)` tables.** The one with annual GDP is called `DSD_NAMAIN10@DF_TABLE1`
-- **Each table has its own codes.** For GDP you pick one for each of twelve dimensions. Leave some open and one year's GDP comes back up to seven times, in three units
+- **Each table has its own codes.** For GDP you pick one for each of twelve dimensions. Leave them open, and Denmark's GDP for 2024 comes back `r nrow(one_year)` times, in five units
 - **Old versions stay online.** Version 1.0 of the tax table still answers. It stops at `r max(old_tax$TIME_PERIOD)`, and says that Norway's taxes were `r fmt(old_tax$OBS_VALUE[old_tax$TIME_PERIOD == 2022], 1)` per cent of GDP that year. The current version says `r fmt(at(tax, "NOR", 2022), 1)`
 - **Countries move.** Inflation for Japan stops in `r japan` in one table and carries on in another
 - **A year is not always a year.** Australia's GDP for 2023 covers July 2023 to June 2024
@@ -71,7 +74,7 @@ gdp <- read.csv(url)
 gdp <- get_oecd_gdp(c("DNK", "GBR", "USA"))
 ```
 
-Three packages on CRAN can read any OECD table. For anything beyond the four series here, choose one of them:
+Other packages on CRAN can read any OECD table. For anything beyond the four series here, use one of these:
 
 - [OECDdata](https://CRAN.R-project.org/package=OECDdata) by Alek Rutkowski is new (October 2026). It searches the catalogue, lists the codes of a table and downloads it
 - [rsdmx](https://CRAN.R-project.org/package=rsdmx) by Emmanuel Blondel reads the OECD, Eurostat, the ECB and many others. You give it the address
@@ -124,9 +127,16 @@ rise <- function(code) max(jobs$value[jobs$country == code & substr(jobs$period,
 us_peak <- jobs[jobs$country == "USA", ]
 us_peak <- us_peak[which.max(us_peak$value), ]
 stopifnot(us_peak$period == "2020-04", max(rise("DEU"), rise("GBR"), rise("JPN")) < 1.5)
+
+# The other members with a large rise that year
+others <- get_oecd_unemployment(start_year = 2020)
+others <- others[others$period < "2021", ]
+jump <- tapply(others$value, others$country, max) - tapply(others$value[others$period == "2020-02"], others$country[others$period == "2020-02"], max)
+stopifnot(setequal(names(jump)[jump > 5], c("CAN", "COL", "CRI", "USA")))
+jump <- range(jump[c("CAN", "COL", "CRI")])
 ```
 
-In the United States, mostly. The rate went from `r fmt(at(jobs, "USA", "2020-02"), 1)` per cent in February 2020 to `r fmt(us_peak$value, 1)` in April. In Germany, Japan and the United Kingdom, where governments paid firms to keep people on, it rose by `r fmt(min(rise("DEU"), rise("GBR"), rise("JPN")), 1)` to `r fmt(max(rise("DEU"), rise("GBR"), rise("JPN")), 1)` points that year.
+Of these four, mainly in the United States. The rate went from `r fmt(at(jobs, "USA", "2020-02"), 1)` per cent in February 2020 to `r fmt(us_peak$value, 1)` in April. In Germany, Japan and the United Kingdom, where governments paid firms to keep people on, it rose by `r fmt(min(rise("DEU"), rise("GBR"), rise("JPN")), 1)` to `r fmt(max(rise("DEU"), rise("GBR"), rise("JPN")), 1)` points that year. Costa Rica, Colombia and Canada, which are not in the chart, had jumps of `r fmt(jump[1])` to `r fmt(jump[2])` points.
 
 ### 2. Who had the most inflation?
 
@@ -233,17 +243,17 @@ stopifnot(sum(first(get_oecd_gdp) <= 1970) > 19, sum(first(get_oecd_cpi) <= 1956
 
 - **GDP is not growth.** It is at current prices, so it rises with inflation. Use it to compare countries in one year
 - **Inflation is national.** Each country decides what goes into its index. For the UK the OECD uses CPIH, not the headline CPI
-- **Financial years.** GDP and tax for Australia are for the year from July. New Zealand's GDP is for the year from April. The World Bank files the same Australian GDP one year later, so check before you mix the two
-- **A figure the OECD does not have** is a row that is not there. The function names the countries, gaps and breaks it finds. The United States has no unemployment rate for October 2025, when a government shutdown stopped the survey, and no inflation rate for 2025
+- **Financial years.** GDP and tax for Australia are for the year from July. New Zealand's GDP is for the year from April, and its tax for the year from July. Japan's tax is for the year from April. The World Bank files the same Australian GDP one year later, so check before you mix the two
+- **A figure the OECD does not have** is a row that is not there. The function names the countries, gaps and breaks it finds. The United States has no unemployment rate for October 2025, when a government shutdown stopped the survey, and no inflation rate for 2025. The US statistics office puts that year's at 2.6 per cent, from the other eleven months
 - **Unemployment** has no figures for New Zealand and Switzerland
-- **Figures change.** The latest years are often provisional. Tax revenue gets a new edition each December, which revises earlier years as well
+- **Figures change.** The latest years are often provisional. Tax revenue gets a new edition late each year, which revises earlier years as well
 - **Saved files.** The first call downloads a series for every country. It is used for 7 days, so you are unlikely to reach the limit. Files are in `tools::R_user_dir("readoecd", "cache")`, or in a folder you choose with `options(readoecd.cache_dir = "path")`. To keep them longer, set `options(readoecd.cache_ttl = )` to a number of hours
 - **When the OECD is down,** you get the saved copy and a warning with its date. If the OECD has changed the table, you get an error that says what changed
 
 ## Academic references
 
 - Deaton, A. and Heston, A. (2010). Understanding PPPs and PPP-based national accounts. *American Economic Journal: Macroeconomics*, 2(4), 1-35. [doi:10.1257/mac.2.4.1](https://doi.org/10.1257/mac.2.4.1). How purchasing power parities are made, and where comparisons between countries are hazardous. Read it before you rank countries by GDP.
-- Elsby, M. W. L., Hobijn, B. and Şahin, A. (2013). Unemployment dynamics in the OECD. *Review of Economics and Statistics*, 95(2), 530-548. [doi:10.1162/REST_a_00277](https://doi.org/10.1162/REST_a_00277). Looks behind the unemployment rate in fourteen OECD countries: how much of its movement comes from people losing jobs, and how much from people finding them.
+- Elsby, M. W. L., Hobijn, B. and Şahin, A. (2013). Unemployment dynamics in the OECD. *Review of Economics and Statistics*, 95(2), 530-548. [doi:10.1162/REST_a_00277](https://doi.org/10.1162/REST_a_00277). Looks behind the unemployment rate in fourteen OECD countries: how much of its movement comes from people becoming unemployed, and how much from people leaving unemployment.
 - Kleven, H. J. (2014). How can Scandinavians tax so much? *Journal of Economic Perspectives*, 28(4), 77-98. [doi:10.1257/jep.28.4.77](https://doi.org/10.1257/jep.28.4.77). Three policies that help to explain how Scandinavian countries combine high taxes with high incomes.
 
 ## Related packages

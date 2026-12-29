@@ -37,10 +37,12 @@ Statistics.
 All taxes, at every level of government, including compulsory social security
 contributions. National figures may count other things as taxes.
 
-The OECD publishes a new edition each December, and revises earlier years. Figures
+The OECD publishes a new edition late each year, and revises earlier years. Figures
 for the latest year are preliminary, and some countries (Australia and Japan in the
-2026 edition) have none yet. Australia's year starts in July, so 2023 is July 2023
-to June 2024.
+2026 edition) have none yet.
+
+Most countries report calendar years. For Australia and New Zealand the year starts
+in July, so 2023 is July 2023 to June 2024. Japan's starts in April.
 }
 
 \examples{

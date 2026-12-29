@@ -18,7 +18,8 @@ checked more thoroughly.
 
 To get one of these series, put its table and key in this address. Join countries with
 a plus sign, as in `GBR+USA`. Each was tried for the United Kingdom in December 2026,
-and gives one figure a year.
+and gives one figure a year. The Gini coefficient has two for the year in which a country
+changed its method, such as France in 2020: the column `DEFINITION` tells them apart.
 
 ```r
 table <- "OECD.SDD.NAD,DSD_NAAG@DF_NAAG"
@@ -33,17 +34,16 @@ The OECDdata and rsdmx packages, and the
 
 These faults are in version 0.3.5:
 
-* `get_oecd_education()` returned about 100 rows for each country and year, all
-  labelled the same: public, private, total, by level and by type of spending. The
-  table it read stops at 2020.
-* `get_oecd_current_account()` read a version of the table that the OECD no longer
-  updates. Australia in 2022 had a surplus of USD 4,329m there, and has a deficit of
-  USD 1,410m in the current one.
+* `get_oecd_education()` returned many rows for each country and year, all labelled the
+  same: every level of education, by who paid and by kind of institution. For the
+  United Kingdom there were 128 for 2020, the last year in the table it read.
+* `get_oecd_current_account()` read an old version of the table. Australia in 2022 has a
+  surplus of USD 4,329m there, and a deficit of USD 1,410m in the current one.
 * `get_oecd_inequality()` returned two values for nine cases in which a country
   changed its method, such as France in 2020.
 * `get_oecd_productivity()` is in prices of 2020, not current prices as the help said.
-* `get_oecd_productivity()` and `get_oecd_health()` downloaded the whole table to keep
-  a small part of it: 1.6 million rows for productivity.
+* `get_oecd_productivity()` and `get_oecd_health()` downloaded far more than they kept:
+  for productivity, 1.6 million rows for every country.
 
 ## Results that change
 
@@ -54,12 +54,13 @@ These faults are in version 0.3.5:
 * `get_oecd_cpi()` had nothing recent for Japan (after 2020), Costa Rica (2021), Chile
   or Mexico (2023), which now report in a second OECD table. It reads both.
 
-* Two names in `country_name` and `list_oecd_countries()` are now as the OECD writes
-  them: "Czechia" and "Türkiye".
+* Two names in `list_oecd_countries()` are now as the OECD writes them, and as they
+  already were in the data: "Czechia" and "Türkiye".
 
 * If the OECD has no figures for a country you named, you get a warning that names it,
-  with the data for the others. It was an error about the OECD having moved the table.
-  If nothing is left, the result is a data frame with no rows and the usual columns.
+  with the data for the others. It was left out without a word, or, if you named no
+  other, there was an error about the OECD having moved the table. If nothing is left,
+  the result is a data frame with no rows and the usual columns.
 
 ## One download for each series
 
@@ -80,13 +81,13 @@ These faults are in version 0.3.5:
 
 ## Bug fixes
 
-* Naming 29 or more countries failed after the download, because the name of the saved
-  file was too long.
+* Naming 29 or more countries (27 for unemployment, 28 for tax) failed after the
+  download, because the name of the saved file was too long.
 
 * An empty `countries` returned every member. It is now an error, and so is a
   `start_year` that is not a year.
 
-* An interrupted download no longer leaves a damaged file behind, and a folder that
+* An interrupted call no longer leaves a damaged file behind, and a folder that
   cannot be written gives a warning and still returns the data.
 
 * `clear_oecd_cache()` deletes only files that this package saved. If you had pointed
@@ -94,8 +95,8 @@ These faults are in version 0.3.5:
   every file in it. The default folder was never affected.
 
 * The help pages say what each figure covers. `get_oecd_cpi()` returns each country's
-  own index, not a harmonised one, as the help claimed. GDP for Australia and New
-  Zealand is for financial years.
+  own index, not a harmonised one, as the help claimed. GDP and tax for Australia and
+  New Zealand, and tax for Japan, are for financial years.
 
 It now needs rlang, which the error messages used before without saying so.
 

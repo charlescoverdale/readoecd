@@ -41,7 +41,8 @@ sources and Eurostat, whose ages differ a little: 16 and over in the United King
 and the United States, and 15 to 74 in the European Union.
 
 The figure for the United Kingdom is an average of three months, shown under the
-middle one.
+middle one. Before 1993 it differs from the series of the Office for National
+Statistics, by up to 1.2 points in 1984.
 
 New Zealand and Switzerland are not in the OECD's monthly table. The United States
 has no figure for October 2025, when the government shutdown stopped the survey.

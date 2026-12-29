@@ -29,17 +29,17 @@ compared, which is more than any one national statistics office can
 offer: one definition of unemployment, GDP in dollars that allow for
 differences in prices, social security counted as a tax in every
 country. When you read that Danes pay more tax than Americans, the
-figure usually comes from here.
+figure often comes from here.
 
-In 2024 the OECD closed its old data service and opened a new one.
-Everything is in it, and that is the trouble. To find out how large
-Denmark’s economy is, you have to get past this:
+In 2024 the OECD replaced its data service with a new one. Everything is
+in it, and that is the trouble. To find out how large Denmark’s economy
+is, you have to get past this:
 
 - **There are 1,576 tables.** The one with annual GDP is called
   `DSD_NAMAIN10@DF_TABLE1`
 - **Each table has its own codes.** For GDP you pick one for each of
-  twelve dimensions. Leave some open and one year’s GDP comes back up to
-  seven times, in three units
+  twelve dimensions. Leave them open, and Denmark’s GDP for 2024 comes
+  back 29 times, in five units
 - **Old versions stay online.** Version 1.0 of the tax table still
   answers. It stops at 2022, and says that Norway’s taxes were 44.3 per
   cent of GDP that year. The current version says 41.9
@@ -73,8 +73,8 @@ gdp <- read.csv(url)
 gdp <- get_oecd_gdp(c("DNK", "GBR", "USA"))
 ```
 
-Three packages on CRAN can read any OECD table. For anything beyond the
-four series here, choose one of them:
+Other packages on CRAN can read any OECD table. For anything beyond the
+four series here, use one of these:
 
 - [OECDdata](https://CRAN.R-project.org/package=OECDdata) by Alek
   Rutkowski is new (October 2026). It searches the catalogue, lists the
@@ -136,10 +136,11 @@ title("Unemployment rate, seasonally adjusted", adj = 0, font.main = 1)
 
 <img src="man/figures/README-jobs-1.png" alt="Line chart of monthly unemployment rates in Germany, Japan, the United Kingdom and the United States from 2018 to 2023. Only the United States has a large jump, in April 2020"  />
 
-In the United States, mostly. The rate went from 3.5 per cent in
-February 2020 to 14.8 in April. In Germany, Japan and the United
+Of these four, mainly in the United States. The rate went from 3.5 per
+cent in February 2020 to 14.8 in April. In Germany, Japan and the United
 Kingdom, where governments paid firms to keep people on, it rose by 0.6
-to 1.2 points that year.
+to 1.2 points that year. Costa Rica, Colombia and Canada, which are not
+in the chart, had jumps of 8 to 12 points.
 
 ### 2. Who had the most inflation?
 
@@ -248,16 +249,19 @@ and `refresh = TRUE` to download the figures again.
 - **Inflation is national.** Each country decides what goes into its
   index. For the UK the OECD uses CPIH, not the headline CPI
 - **Financial years.** GDP and tax for Australia are for the year from
-  July. New Zealand’s GDP is for the year from April. The World Bank
-  files the same Australian GDP one year later, so check before you mix
-  the two
+  July. New Zealand’s GDP is for the year from April, and its tax for
+  the year from July. Japan’s tax is for the year from April. The World
+  Bank files the same Australian GDP one year later, so check before you
+  mix the two
 - **A figure the OECD does not have** is a row that is not there. The
   function names the countries, gaps and breaks it finds. The United
   States has no unemployment rate for October 2025, when a government
-  shutdown stopped the survey, and no inflation rate for 2025
+  shutdown stopped the survey, and no inflation rate for 2025. The US
+  statistics office puts that year’s at 2.6 per cent, from the other
+  eleven months
 - **Unemployment** has no figures for New Zealand and Switzerland
 - **Figures change.** The latest years are often provisional. Tax
-  revenue gets a new edition each December, which revises earlier years
+  revenue gets a new edition late each year, which revises earlier years
   as well
 - **Saved files.** The first call downloads a series for every country.
   It is used for 7 days, so you are unlikely to reach the limit. Files
@@ -280,8 +284,8 @@ and `refresh = TRUE` to download the figures again.
   530-548.
   [doi:10.1162/REST_a_00277](https://doi.org/10.1162/REST_a_00277).
   Looks behind the unemployment rate in fourteen OECD countries: how
-  much of its movement comes from people losing jobs, and how much from
-  people finding them.
+  much of its movement comes from people becoming unemployed, and how
+  much from people leaving unemployment.
 - Kleven, H. J. (2014). How can Scandinavians tax so much? *Journal of
   Economic Perspectives*, 28(4), 77-98.
   [doi:10.1257/jep.28.4.77](https://doi.org/10.1257/jep.28.4.77). Three

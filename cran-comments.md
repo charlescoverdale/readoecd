@@ -4,7 +4,7 @@
 
 Data-correctness fixes. `get_oecd_education()` returned many overlapping rows
 for each country and year, `get_oecd_tax()` and `get_oecd_current_account()`
-read editions the OECD no longer updates, and `get_oecd_cpi()` had no recent
+read old versions of their tables, and `get_oecd_cpi()` had no recent
 values for four countries. Details in NEWS.md.
 
 ## R CMD check results
