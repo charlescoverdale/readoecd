@@ -36,8 +36,8 @@
 <h2 class="pkg-version" data-toc-text="development version" id="readoecd-development-version">readoecd (development version)<a class="anchor" aria-label="anchor" href="#readoecd-development-version"></a></h2>
 <div class="section level3">
 <h3 id="countries-that-stop-early-and-estimates-development-version">Countries that stop early, and estimates<a class="anchor" aria-label="anchor" href="#countries-that-stop-early-and-estimates-development-version"></a></h3>
-<ul><li>A message names the countries whose figures stop before most others, such as the United States, whose inflation has no figure for 2025. Taking the last row of each country would otherwise mix two years without a word.</li>
-<li>The result has a new last column, <code>status</code>, with the OECD’s marks: <code>"estimated"</code>, <code>"provisional"</code>, <code>"break"</code> or <code>"low reliability"</code>, and <code>NA</code> for an ordinary figure.</li>
+<ul><li>A message names the countries whose figures stop before most others, such as the United States, whose inflation has no figure for 2025. Taking the last row of each country would otherwise mix two years without a word. For monthly unemployment, a country is named if it is more than three months behind.</li>
+<li>The result has a new last column, <code>status</code>, with the OECD’s marks: <code>"estimated"</code>, <code>"provisional"</code>, <code>"forecast"</code>, <code>"break"</code> or <code>"low reliability"</code>, and <code>NA</code> for an ordinary figure. Any other mark comes with the OECD’s letter, such as <code>"other (S)"</code>.</li>
 <li>The help of <code><a href="../reference/get_oecd_unemployment.html">get_oecd_unemployment()</a></code> says that the figures for Chile and Costa Rica are averages of three months. It said so for the United Kingdom only.</li>
 </ul></div>
 <div class="section level3">

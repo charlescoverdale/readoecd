@@ -250,7 +250,9 @@ and `refresh = TRUE` to download the figures again.
   dollars is not quite the same, so check before you mix the two
 - **A figure the OECD does not have** is a row that is not there. The
   function names the countries that have none or that stop early, and
-  the gaps and breaks it finds. The United States has no unemployment
+  the gaps and breaks it finds. Monthly unemployment comes out at
+  different speeds, so there a country is named only if it is more than
+  three months behind most others. The United States has no unemployment
   rate for October 2025, when a government shutdown stopped the survey,
   and no inflation rate for 2025. The US statistics office puts that
   year’s at 2.6 per cent, from the other eleven months

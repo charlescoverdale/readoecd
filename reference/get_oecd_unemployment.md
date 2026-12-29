@@ -58,11 +58,15 @@ A data frame with one row for each country and month, and columns:
 
 - status:
 
-  `NA`, or the OECD's mark on the figure: `"estimated"`,
-  `"provisional"`, `"break"` or `"low reliability"` (character)
+  `NA` for an ordinary figure, or the OECD's mark: `"estimated"`,
+  `"provisional"`, `"forecast"`, `"break"` or `"low reliability"`. Any
+  other mark is given with the OECD's letter, such as `"other (S)"`
+  (character)
 
 A month with no figure has no row. If a country has none at all, or a
 gap, or a break marked by the OECD, a message or warning says so.
+Countries report at different speeds, so one whose figures stop early is
+named only if it is more than three months behind most others.
 
 ## What the figures are
 
@@ -75,8 +79,8 @@ to 74 in the European Union.
 
 The figures for the United Kingdom, Chile and Costa Rica are averages of
 three months, shown under the middle one, so they move more slowly than
-the others. Before 1993 it differs from the series of the Office for
-National Statistics, by up to 1.2 points in 1984.
+the others. Before 1993 the UK figure differs from that of the Office
+for National Statistics, by up to 1.2 points in 1984.
 
 New Zealand and Switzerland are not in the OECD's monthly table. The
 United States has no figure for October 2025, when the government
