@@ -150,7 +150,7 @@
 <div class="section level3">
 <h3 id="id_4-what-does-that-come-to-in-money">4. What does that come to in money?<a class="anchor" aria-label="anchor" href="#id_4-what-does-that-come-to-in-money"></a>
 </h3>
-<p>Every function returns the same columns, so two series are easy to put together:</p>
+<p>The three annual functions return the same columns, so two series are easy to put together:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gdp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_oecd_gdp.html">get_oecd_gdp</a></span><span class="op">(</span>start_year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">gdp</span>, <span class="va">tax</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"country"</span>, <span class="st">"country_name"</span>, <span class="st">"year"</span><span class="op">)</span>, suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_gdp"</span>, <span class="st">"_tax"</span><span class="op">)</span><span class="op">)</span></span>

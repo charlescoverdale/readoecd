@@ -152,8 +152,8 @@ theirs are for 2024.
 
 ### 4. What does that come to in money?
 
-Every function returns the same columns, so two series are easy to put
-together:
+The three annual functions return the same columns, so two series are
+easy to put together:
 
 ``` r
 
