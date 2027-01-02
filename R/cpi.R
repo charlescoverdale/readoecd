@@ -1,7 +1,10 @@
 #' Consumer price inflation
 #'
 #' Annual inflation in OECD countries: the change in the average consumer price index
-#' (CPI) on the year before, for all items.
+#' (CPI) on the year before, for all items. Poland is the exception: its figure is the
+#' average of the twelve monthly rates on a year earlier. In recent years that is within
+#' 0.4 points of the change in the average index. In 1990 it is 812 per cent, where
+#' Statistics Poland has 586.
 #'
 #' @section What the figures are:
 #' Each country's figure comes from its own national index, and national indices differ

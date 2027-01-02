@@ -106,6 +106,9 @@ These faults are in version 0.3.5:
   `options(readoecd.cache_dir = )` at a folder that held your own work, it deleted
   every file in it. The default folder was never affected.
 
+* The help of `get_oecd_cpi()` says that the OECD's figures for Poland are averages of
+  monthly rates. For 1990 that gives 812%, and the official figure is 586%.
+
 * The help pages say what each figure covers. `get_oecd_cpi()` returns each country's
   own index, not a harmonised one, as the help claimed. GDP and tax for Australia and
   New Zealand, and tax for Japan, are for financial years.
