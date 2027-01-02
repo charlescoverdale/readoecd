@@ -107,6 +107,7 @@
 <li><p>An empty <code>countries</code> returned every member. It is now an error, and so is a <code>start_year</code> that is not a year.</p></li>
 <li><p>An interrupted call no longer leaves a damaged file behind, and a folder that cannot be written gives a warning and still returns the data.</p></li>
 <li><p><code><a href="../reference/clear_oecd_cache.html">clear_oecd_cache()</a></code> deletes only files that this package saved. If you had pointed <code>options(readoecd.cache_dir = )</code> at a folder that held your own work, it deleted every file in it. The default folder was never affected.</p></li>
+<li><p>The help of <code><a href="../reference/get_oecd_cpi.html">get_oecd_cpi()</a></code> says that the OECD’s figures for Poland are averages of monthly rates. For 1990 that gives 812%, and the official figure is 586%.</p></li>
 <li><p>The help pages say what each figure covers. <code><a href="../reference/get_oecd_cpi.html">get_oecd_cpi()</a></code> returns each country’s own index, not a harmonised one, as the help claimed. GDP and tax for Australia and New Zealand, and tax for Japan, are for financial years.</p></li>
 </ul><p>It now needs rlang, which the error messages used before without saying so.</p>
 </div>

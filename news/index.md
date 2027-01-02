@@ -127,6 +127,11 @@ These faults are in version 0.3.5:
   `options(readoecd.cache_dir = )` at a folder that held your own work,
   it deleted every file in it. The default folder was never affected.
 
+- The help of
+  [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md)
+  says that the OECD’s figures for Poland are averages of monthly rates.
+  For 1990 that gives 812%, and the official figure is 586%.
+
 - The help pages say what each figure covers.
   [`get_oecd_cpi()`](https://charlescoverdale.github.io/readoecd/reference/get_oecd_cpi.md)
   returns each country’s own index, not a harmonised one, as the help
